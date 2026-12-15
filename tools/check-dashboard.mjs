@@ -106,6 +106,13 @@ try {
     await visible(page.getByRole('button', { name: 'Habits: 2 of 2, today. View details' }));
     await button('Undo').click();
     await visible(page.getByRole('button', { name: 'Habits: 1 of 2, today. View details' }));
+    await nav('plan');
+    await visible(page.locator('#plan-content').getByText('Submit assignment', { exact: true }));
+    assert.equal(await page.locator('#plan-content').getByText('Drink water', { exact: true }).count(), 0);
+    await button('Tomorrow').click();
+    assert.equal(await page.locator('#plan-content a', { hasText: 'Add task' }).getAttribute('href'), '#/tasks/add:2026-12-16');
+    await button('Today').click();
+    await nav('today');
 
     // Disposable fixture via the production adapters. All later writes take
     // place through the UI, including repeat completion and meal snapshots.
@@ -142,7 +149,14 @@ try {
     assert.equal(await page.evaluate(async () => (await (await import('./life/db.js')).lifeDb.getAll('nutritionEntries'))[0].meal), 'breakfast');
 
     await nav('today');
-    await page.getByRole('link', { name: 'Capture note' }).click();
+    await page.getByRole('link', { name: 'Habits', exact: true }).click();
+    await visible(page.locator('#habits-section'));
+    await nav('today');
+    await page.getByRole('link', { name: 'Journal', exact: true }).click();
+    await visible(page.locator('#journal-section'));
+    await nav('today');
+    await button('Quick add').click();
+    await page.getByRole('button', { name: /Note Capture a thought/ }).click();
     await page.getByRole('textbox', { name: 'New note' }).fill('Remember the tickets');
     await button('Save').click();
     await hero('Pull Day');

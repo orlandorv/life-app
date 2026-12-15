@@ -6,7 +6,7 @@ import { dailyHabits, dayChoices, dayMetrics, tasksForPlanDay, pinChoice, priori
 import { weeklyLogReminder } from '../body/stats.js';
 import { state as tasks, loadTasks, completeTask, setDone as setTaskDone } from '../tasks/store.js';
 import { state as habits, loadHabits, loadLogs, loadTicks, doneDays, setDone as setHabitDone } from '../habits/store.js';
-import { isRoutine, stepsForDay } from '../habits/routine.js';
+import { isRoutine } from '../habits/routine.js';
 import { openRoutine } from '../habits/routine-sheet.js';
 import { currentWorkout } from '../gym/js/workout.js';
 import { state as gym } from '../gym/js/store.js';
@@ -229,7 +229,6 @@ function choiceRow(c) {
 
 function paintToday() {
     const { metrics, next, choices } = ctx;
-    const workout = choices.find(c => c.kind === 'active' || c.kind === 'workout');
     const finished = metrics.some(m => m.key !== 'workouts' && m.done > 0) || gym.workouts.some(w => localDayId(new Date(w.startedAt)) === ctx.day);
     const remaining = choices.filter(c => !same(c, next) && (c.kind === 'habit' || (c.kind === 'task' && c.record.date === ctx.day)));
     const dayComplete = !next && finished && !remaining.length;
@@ -262,7 +261,7 @@ function paintToday() {
         el('span', { class: 'dash-timeframe', text: m.key === 'workouts' ? 'This week' : 'Today' }),
         el('span', { class: 'dash-meter' }, [el('i', { style: `width:${m.total ? Math.min(100, m.done / m.total * 100) : 0}%` })]),
     ]));
-    const shortcuts = [['nutrition', 'Log food', '#/nutrition/log'], ['gym', workoutLabel(workout), workoutRoute(workout)], ['edit', 'Capture note', '#/inbox/new']];
+    const shortcuts = [['nutrition', 'Log food', '#/nutrition/log'], ['habits', 'Habits', '#/habits'], ['journal', 'Journal', '#/journal/today']];
     const overdue = tasks.tasks.filter(t => !t.done && t.date < ctx.day).length;
     const slot = $('#life-today');
     slot.replaceChildren(...[
@@ -275,32 +274,29 @@ function paintToday() {
 }
 
 function paintPlan() {
-    const periods = ['Today', 'Tomorrow', 'Week'];
+    const periods = ['Today', 'Tomorrow'];
     const controls = el('div', { class: 'segmented dash-period', 'aria-label': 'Plan period', role: 'group' }, periods.map(name => {
         const b = btn(name, () => { period = name; paintPlan(); $('.dash-period .active').focus(); }, period === name ? 'active' : '');
         b.dataset.focus = 'period-' + name;
         b.setAttribute('aria-pressed', String(name === period)); return b;
     }));
-    const days = period === 'Week' ? Array.from({ length: 7 }, (_, i) => addDays(ctx.day, i)) : [period === 'Tomorrow' ? addDays(ctx.day, 1) : ctx.day];
+    const days = [period === 'Tomorrow' ? addDays(ctx.day, 1) : ctx.day];
     const sections = days.map(day => {
         const today = day === ctx.day;
         const rows = tasksForPlanDay(tasks.tasks, day, ctx.day, ctx.plan.taskIds).map(t => {
             const done = today && ctx.completed.has(t.id) || t.done;
-            return { kind: 'task', id: t.id, title: t.title, record: t, reason: done ? 'Complete' : t.time || 'All day', done };
+            const reason = t.date < ctx.day ? 'Overdue · ' + dayLabel(t.date, ctx.day) : t.time || 'All day';
+            return { kind: 'task', id: t.id, title: t.title, record: t, reason: done ? 'Complete' : reason, done };
         });
-        for (const h of dailyHabits(habits.habits, habits.done, day)) {
-            const done = doneDays(h.id).has(day);
-            rows.push({ kind: 'habit', id: h.id, record: h, title: h.name, done,
-                reason: done ? 'Complete' : isRoutine(h) ? stepsForDay(h, day).length + ' routine steps' : 'Scheduled habit' });
-        }
         return el('section', {}, [heading(dayLabel(day, ctx.day)), rows.length ? el('div', { class: 'dash-list' }, rows.map(c => {
             if (!today || c.done) return el('div', { class: 'dash-row' }, [icon(c.done ? 'check' : 'calendar'), el('span', {}, [el('strong', { text: c.title }), el('small', { text: c.reason })])]);
             const pin = btn(same(ctx.plan.pin, c) ? 'Pinned' : 'Pin', () => choose(c));
             pin.dataset.focus = 'pin-' + c.id;
             pin.setAttribute('aria-label', 'Pin ' + c.title);
             return el('div', { class: 'dash-plan-row' }, [choiceRow(c), pin]);
-        })) : el('p', { class: 'hint', text: 'Nothing scheduled.' }),
-        link('Add task', '#/tasks/add:' + day, 'dash-text')]);
+        })) : el('p', { class: 'hint', text: 'No tasks scheduled.' }),
+        link('Add task', '#/tasks/add:' + day, 'dash-text'),
+        link('View all tasks', '#/tasks', 'dash-text')]);
     });
     $('#plan-content').replaceChildren(controls, ...[undoRow(), ...sections].filter(Boolean));
 }
