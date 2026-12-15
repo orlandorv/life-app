@@ -46,6 +46,11 @@ try {
     const visible = locator => locator.waitFor({ state: 'visible' });
     const hero = text => visible(page.locator('.dash-hero h2').getByText(text, { exact: true }));
     const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    const titleHasNoOutline = async () => {
+        const title = page.locator('h1:focus');
+        await visible(title);
+        assert.equal(await title.evaluate(node => getComputedStyle(node).outlineStyle), 'none');
+    };
     const preview = async name => {
         const directory = process.env.LIFE_PREVIEW_DIR;
         if (!directory) return;
@@ -151,7 +156,9 @@ try {
     await nav('today');
     await page.getByRole('link', { name: 'Habits', exact: true }).click();
     await visible(page.locator('#habits-section'));
+    await titleHasNoOutline();
     await nav('today');
+    await titleHasNoOutline();
     await page.getByRole('link', { name: 'Journal', exact: true }).click();
     await visible(page.locator('#journal-section'));
     await nav('today');

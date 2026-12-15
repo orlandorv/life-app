@@ -169,6 +169,12 @@ html {
     outline-offset: 2px;
 }
 
+/* Route changes focus page titles for assistive technology. The titles are
+   landmarks, so only interactive controls need a visible focus outline. */
+h1[tabindex="-1"]:focus-visible {
+    outline: none;
+}
+
 /* "A new version is ready", shown over whatever you're doing once an update has
    installed (life/updates.js). Under the notch, above the page's own chrome but
    below sheets. */
