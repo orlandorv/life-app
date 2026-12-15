@@ -6,11 +6,9 @@ import {
     GYM_FORMAT,
     LIFE_STORES,
     DEVICE_SETTINGS,
-    NUDGE_AFTER_DAYS,
     buildBackup,
     inspectBackup,
     summarize,
-    needsNudge,
 } from '../life/backup-format.js';
 
 // One valid row per store, shaped like what each section's own add/save writes.
@@ -117,15 +115,6 @@ test('summarize counts what the import preview shows', () => {
     assert.equal(counts.screens, 1);
     assert.equal(counts.wardrobe, 1);
     assert.equal(counts.outfits, 1);
-});
-
-test('the backup reminder: needs data, then waits NUDGE_AFTER_DAYS from the last backup', () => {
-    const now = new Date('2026-11-20T12:00:00Z');
-    const daysAgo = (n) => new Date(now.getTime() - n * 86400000).toISOString();
-    assert.equal(needsNudge({ lastBackupAt: null, hasData: false, now }), false, 'nothing to lose, nothing to say');
-    assert.equal(needsNudge({ lastBackupAt: null, hasData: true, now }), true, 'data and never backed up');
-    assert.equal(needsNudge({ lastBackupAt: daysAgo(NUDGE_AFTER_DAYS - 1), hasData: true, now }), false);
-    assert.equal(needsNudge({ lastBackupAt: daysAgo(NUDGE_AFTER_DAYS), hasData: true, now }), true);
 });
 
 test('format constants are the strings the files on disk already use', () => {

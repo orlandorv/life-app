@@ -2,11 +2,10 @@ import { $, el, clear, openModal, confirmSheet, toast } from './dom.js';
 import { lifeDb } from './db.js';
 import { localDayId } from './dates.js';
 import { database as gymDb } from '../gym/js/db.js';
-import { state as gymState } from '../gym/js/store.js';
 import { icon } from './icons.js';
 import { shareOrDownload } from './share.js';
 import { muteGame, resyncGame } from './game.js';
-import { buildBackup, inspectBackup, summarize, describeAge, backupAgeDays, needsNudge } from './backup-format.js';
+import { buildBackup, inspectBackup, summarize, describeAge } from './backup-format.js';
 
 /**
  * Backup and restore for all of Life: Gym, Nutrition, Habits and Body in one
@@ -25,40 +24,6 @@ export function initBackup({ gymReady, reloadGym }) {
 }
 
 const lastBackupAt = () => lifeDb.getSetting('lastBackupAt', null);
-
-// --- Home-screen nudge --------------------------------------------------------------
-
-/** Shows the banner only when there's data to lose and no recent backup. */
-export async function renderBackupBanner() {
-    const banner = $('#life-backup-banner');
-
-    try {
-        await context.gymReady();
-        await lifeDb.init();
-        const hasData = (await lifeDb.hasAnyData()) || gymState.workouts.length > 0;
-        const last = await lastBackupAt();
-
-        if (!needsNudge({ lastBackupAt: last, hasData })) {
-            banner.hidden = true;
-            return;
-        }
-
-        const days = backupAgeDays(last);
-        clear(banner).append(
-            icon('shield', { size: 22 }),
-            el('p', { class: 'life-banner-text' }, [
-                el('strong', { text: days === null ? 'Back up your data' : `Last backup ${days} days ago` }),
-                'Everything here lives only on this phone.',
-            ]),
-            el('button', { class: 'btn btn-small', type: 'button', text: 'Back up', onclick: openBackupSheet }),
-        );
-        banner.hidden = false;
-    } catch (error) {
-        // A missing nudge is not worth breaking the home screen over.
-        console.warn('Backup banner skipped:', error);
-        banner.hidden = true;
-    }
-}
 
 // --- Sheet ---------------------------------------------------------------------------
 
@@ -129,7 +94,6 @@ async function exportBackup() {
     await lifeDb.saveSetting('lastBackupAt', new Date().toISOString());
     toast(outcome === 'shared' ? 'Backup shared' : 'Backup downloaded');
     await renderSheet();
-    renderBackupBanner();
 }
 
 // --- Import ------------------------------------------------------------------------------------
@@ -216,7 +180,6 @@ async function importFile(file) {
     await context.reloadGym();
     await resyncGame();
     await renderSheet();
-    renderBackupBanner();
     window.dispatchEvent(new Event('life-restored'));
     toast('Backup imported');
 }

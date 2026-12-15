@@ -289,9 +289,9 @@
     color: var(--text-secondary);
 }
 
-/* The checklist opens from Today too, where --primary is ink: keep it violet. */
+/* The checklist uses the shared action colour from any entry point. */
 #routine-modal {
-    --primary: var(--habits);
+    --primary: var(--ink);
 }
 
 .routine-note {

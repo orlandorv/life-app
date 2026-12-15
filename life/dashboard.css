@@ -27,13 +27,6 @@
     transform: scale(0.98);
 }
 
-.quick-add-option[data-section="nutrition"] { --quick: var(--nutrition); }
-.quick-add-option[data-section="tasks"] { --quick: var(--tasks); }
-.quick-add-option[data-section="inbox"] { --quick: var(--inbox); }
-.quick-add-option[data-section="journal"] { --quick: var(--journal); }
-.quick-add-option[data-section="habits"] { --quick: var(--habits); }
-.quick-add-option[data-section="body"] { --quick: var(--body); }
-.quick-add-option[data-section="wishlist"] { --quick: var(--wishlist); }
 
 
 .quick-add-icon {
@@ -251,7 +244,6 @@ button.dash-row { cursor: pointer; }
 .dash-history .current { outline: 1px solid var(--nutrition); }
 #life-achievements { display: grid; gap: 12px; }
 #progress-content .life-game { max-width: 360px; margin-inline: auto; }
-#life-backup-banner { margin-top: 22px; }
 .dash-dock { position: fixed; bottom: 0; inset-inline: 0; z-index: 98; background: var(--bg-raised); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
 .dash-dock-inner { display: flex; align-items: center; gap: 8px; max-width: 680px; padding: 4px 12px; margin-inline: auto; min-height: var(--nav-height); }
 .dash-nav { display: grid; flex: 1; grid-template-columns: repeat(4, minmax(0,1fr)); }

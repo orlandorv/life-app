@@ -151,15 +151,6 @@
     }
 }
 
-body[data-section="gym"] { --primary: var(--gym); }
-body[data-section="nutrition"] { --primary: var(--nutrition); }
-body[data-section="habits"] { --primary: var(--habits); }
-body[data-section="body"] { --primary: var(--body); }
-body[data-section="videos"] { --primary: var(--videos); }
-body[data-section="tasks"] { --primary: var(--tasks); }
-body[data-section="journal"] { --primary: var(--journal); }
-body[data-section="inbox"] { --primary: var(--inbox); }
-body[data-section="wishlist"] { --primary: var(--wishlist); }
 
 html {
     -webkit-text-size-adjust: 100%;

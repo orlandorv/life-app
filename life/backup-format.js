@@ -247,10 +247,6 @@ export function summarize(info) {
     };
 }
 
-// --- When to nudge ---------------------------------------------------------------
-
-export const NUDGE_AFTER_DAYS = 7;
-
 /** Whole days since `lastBackupAt`, or null if there has never been one. */
 export function backupAgeDays(lastBackupAt, now = new Date()) {
     if (!lastBackupAt) return null;
@@ -265,11 +261,4 @@ export function describeAge(lastBackupAt, now = new Date()) {
     if (days === 0) return 'Today';
     if (days === 1) return 'Yesterday';
     return `${days} days ago`;
-}
-
-/** Nag only when there's something to lose, and it's been a while (or never). */
-export function needsNudge({ lastBackupAt, hasData, now = new Date() }) {
-    if (!hasData) return false;
-    const days = backupAgeDays(lastBackupAt, now);
-    return days === null || days >= NUDGE_AFTER_DAYS;
 }

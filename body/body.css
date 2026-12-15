@@ -255,7 +255,7 @@
 /* --- Apple Health import ------------------------------------------------------------ */
 
 #health-modal {
-    --primary: var(--body);
+    --primary: var(--ink);
 }
 
 .health-message {

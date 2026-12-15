@@ -533,7 +533,7 @@
 /* --- Scanner ------------------------------------------------------------------------ */
 
 .scan-modal {
-    --primary: var(--nutrition);
+    --primary: var(--ink);
 }
 
 .scan-view {

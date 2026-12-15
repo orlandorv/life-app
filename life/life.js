@@ -15,7 +15,7 @@ import { enterTasks } from '../tasks/tasks.js';
 import { enterJournal } from '../journal/journal.js';
 import { enterInbox } from '../inbox/inbox.js';
 import { enterWishlist } from '../wishlist/wishlist.js';
-import { initBackup, renderBackupBanner } from './backup.js';
+import { initBackup } from './backup.js';
 import { initGame } from './game.js';
 import { initSound } from './sound.js';
 
@@ -134,7 +134,6 @@ async function route() {
         const title = section ? [...document.querySelectorAll('#' + id + '-section h1')].find(node => node.getClientRects().length) : $('#dash-' + id + ' h1');
         if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
     }
-    if (id === 'today') renderBackupBanner();
 }
 
 /**
