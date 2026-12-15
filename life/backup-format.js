@@ -11,7 +11,8 @@
 import { isTimeOfDay } from '../habits/times.js';
 import { isValidRepeat } from '../tasks/recurrence.js';
 import { isValidSavedMeal } from '../nutrition/saved-meals.js';
-import { isPhotoData } from '../wardrobe/organize.js';
+// Legacy Wardrobe photos remain portable after its screens were retired.
+const isPhotoData = (data) => typeof data === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(data) && data.length <= 600_000;
 
 export const LIFE_FORMAT = 'life-backup';
 export const LIFE_VERSION = 1;
@@ -34,6 +35,7 @@ export const LIFE_STORES = {
     books: 'id',
     screens: 'id',
     taskLogs: 'id',
+    dailyPlans: 'day',
     wardrobe: 'id',
     wardrobePhotos: 'id',
     outfits: 'id',
@@ -75,6 +77,11 @@ export function buildBackup({ gym, life, now = new Date() }) {
 
 /** Per-store checks: a row that fails one throws, so nothing half-valid is written. */
 const ROW_CHECKS = {
+    dailyPlans: row => DAY.test(row.day) && Array.isArray(row.taskIds) && row.taskIds.length <= 3
+        && (row.used === undefined || (Array.isArray(row.used) && row.used.every(isText)))
+        && isOptionalText(row.feedback)
+        && row.taskIds.every(isText) && new Set(row.taskIds).size === row.taskIds.length
+        && (row.pin === null || (isObject(row.pin) && ['task', 'habit', 'active', 'workout'].includes(row.pin.kind) && isText(row.pin.id))),
     foods: (row) => isText(row.id) && isText(row.name),
     nutritionEntries: (row) => isText(row.id) && DAY.test(row.day) && isText(row.name),
     habits: (row) =>
@@ -228,6 +235,7 @@ export function summarize(info) {
         bodyDays: count(info.life?.bodyEntries),
         videos: count(info.life?.videos),
         tasks: count(info.life?.tasks),
+        dailyPlans: count(info.life?.dailyPlans),
         journalDays: count(info.life?.journalEntries),
         notes: count(info.life?.notes),
         savedMeals: count(info.life?.savedMeals),

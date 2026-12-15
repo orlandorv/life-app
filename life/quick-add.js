@@ -25,7 +25,7 @@ export function initQuickAdd() {
                         dataset: { section: action.section },
                         onclick: () => {
                             closeModal('quick-add-modal');
-                            location.hash = action.route;
+                            location.replace(action.route);
                         },
                     },
                     [

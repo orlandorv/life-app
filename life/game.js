@@ -8,10 +8,10 @@ import { localDayId, addDays, weekStartId, daysBetween } from './dates.js';
 import { computeGame, saveLedger } from './game-inputs.js';
 import { withGoal, WEIGHTS, BONUS, BONUS_GOALS, MAX_BASE_XP, GOOD_AT, FREEZE_EVERY, MAX_FREEZES } from './game-rules.js';
 import { svg } from './svg.js';
-import { arcPath, segments, hourAngle, polar, daypart, dayLine } from './dial.js';
+import { arcPath, segments, hourAngle, polar } from './dial.js';
 
 /**
- * The game, as you see it: the Day Dial at the top of Today (a 24-hour rim with
+ * The Day Dial on Progress (a 24-hour rim with
  * the sun or moon on it, today's goals as arcs in their sections' colours, and
  * the level as the gold inner ring around a big serif number), a streak, and a
  * sheet behind it with the detail.
@@ -198,14 +198,6 @@ export function gameCard(state = current, pop = new Set(), { enter = false } = {
     ]);
 }
 
-/** The line under the greeting reads the day; called whenever the game is redrawn. */
-export function paintDayLine(state = current) {
-    const node = document.getElementById('life-dayline');
-    if (!node) return;
-    const now = new Date();
-    node.textContent = dayLine(daypart(now.getHours() + now.getMinutes() / 60), state?.game.today ?? null);
-}
-
 const goalOnToday = (range, today) => Boolean(range) && today >= range.from && (range.to == null || today <= range.to);
 
 // --- The sheet -------------------------------------------------------------------------
@@ -227,7 +219,6 @@ export function redrawGame(pop = new Set()) {
         card.replaceWith(next);
         bars?.();
     }
-    paintDayLine();
     if (document.getElementById('game-modal')?.classList.contains('active')) drawSheet();
 }
 

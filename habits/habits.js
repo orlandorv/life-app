@@ -63,10 +63,13 @@ export async function enterHabits(action = null) {
     await initHabits();
     await Promise.all([loadHabits(), loadLogs(), loadTicks()]);
 
+    if (document.body.dataset.section !== 'habits') return;
     const today = localDayId();
-    state.view = 'today';
-    state.day = today;
-    state.week = weekStartId(today);
+    if (!state.day || action === 'new') {
+        state.view = 'today';
+        state.day = today;
+        state.week = weekStartId(today);
+    }
     renderHabits();
     if (action === 'new') openHabitModal();
 }

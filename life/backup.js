@@ -145,6 +145,7 @@ function importMessage(info) {
         [counts.bodyDays, 'body log day'],
         [counts.videos, 'video'],
         [counts.tasks, 'task'],
+        [counts.dailyPlans, 'daily plan'],
         [counts.journalDays, 'journal day'],
         [counts.notes, 'note'],
         [counts.savedMeals, 'saved meal'],
@@ -216,5 +217,6 @@ async function importFile(file) {
     await resyncGame();
     await renderSheet();
     renderBackupBanner();
+    window.dispatchEvent(new Event('life-restored'));
     toast('Backup imported');
 }

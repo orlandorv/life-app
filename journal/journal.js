@@ -38,10 +38,11 @@ export function initJournal() {
 }
 
 /** Called each time the section is opened; always starts on today. */
-export async function enterJournal() {
+export async function enterJournal(action) {
     await initJournal();
     await Promise.all([loadEntries(), loadBodyEntries()]);
-    state.day = localDayId();
+    if (document.body.dataset.section !== 'journal') return;
+    if (!state.day || action === 'today') state.day = localDayId();
     renderJournal();
 }
 

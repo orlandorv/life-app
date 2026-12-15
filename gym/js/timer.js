@@ -11,6 +11,7 @@ import { playRestOver } from './sfx.js';
 let endsAt = 0;
 let ticker = null;
 let finished = false;
+let saveDeadline = () => {};
 
 const bar = () => $('#rest-bar');
 
@@ -38,14 +39,20 @@ export function isResting() {
 
 export function startRest(seconds) {
     if (!seconds || seconds <= 0) return;
+    restoreRest(Date.now() + seconds * 1000);
+    saveDeadline(endsAt);
+}
 
+export function restoreRest(deadline) {
     clearInterval(ticker);
-    endsAt = Date.now() + seconds * 1000;
+    ticker = null;
+    endsAt = Number.isFinite(deadline) ? deadline : 0;
     finished = false;
 
     const node = bar();
-    node.hidden = false;
+    node.hidden = endsAt <= Date.now();
     node.classList.remove('finished');
+    if (node.hidden) return;
     $('#rest-label').textContent = 'Rest';
 
     paint();
@@ -53,12 +60,8 @@ export function startRest(seconds) {
 }
 
 export function stopRest() {
-    clearInterval(ticker);
-    ticker = null;
-    finished = false;
-    const node = bar();
-    node.hidden = true;
-    node.classList.remove('finished');
+    restoreRest(0);
+    saveDeadline(0);
 }
 
 export function adjustRest(deltaSeconds) {
@@ -74,9 +77,11 @@ export function adjustRest(deltaSeconds) {
     bar().classList.remove('finished');
     $('#rest-label').textContent = 'Rest';
     paint();
+    saveDeadline(endsAt);
 }
 
-export function initTimer() {
+export function initTimer(onDeadlineChange) {
+    saveDeadline = onDeadlineChange;
     $('#rest-minus').addEventListener('click', () => adjustRest(-15));
     $('#rest-plus').addEventListener('click', () => adjustRest(30));
     $('#rest-skip').addEventListener('click', stopRest);

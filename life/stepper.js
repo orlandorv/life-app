@@ -21,6 +21,7 @@ export function stepper({
     const input = el('input', {
         class: 'stepper-input',
         type: 'text',
+        'aria-label': label || 'Value',
         inputmode: decimals ? 'decimal' : 'numeric',
         value: String(value),
     });

@@ -17,10 +17,6 @@
     color: var(--danger);
 }
 
-.task-bucket-done {
-    opacity: 0.7;
-}
-
 .task-done-note {
     margin: 8px 4px 0;
 }

@@ -15,6 +15,7 @@ import { addTask } from '../tasks/store.js';
  */
 
 let ready = null;
+let returnAfterCapture = false;
 
 /** Opens LifeDB. Safe to call repeatedly. */
 export function initInbox() {
@@ -29,8 +30,8 @@ export function initInbox() {
 export async function enterInbox(action = null) {
     await initInbox();
     await loadNotes();
-    state.query = '';
-    state.tag = null;
+    if (document.body.dataset.section !== 'inbox') return;
+    returnAfterCapture = action === 'new';
     renderInbox();
     if (action === 'new') $('#inbox-body .inbox-capture-text')?.focus();
 }
@@ -66,10 +67,13 @@ function captureCard() {
     });
     saveBtn.addEventListener('click', async () => {
         if (!text.value.trim()) return;
+        if (saveBtn.disabled) return;
+        saveBtn.disabled = true;
         try {
             await addNote(text.value);
         } catch (error) {
             console.error(error);
+            saveBtn.disabled = false;
             toast('Couldn’t save that');
             return;
         }
@@ -78,6 +82,10 @@ function captureCard() {
         text.focus();
         toast('Saved');
         refreshList();
+        if (returnAfterCapture) {
+            returnAfterCapture = false;
+            document.dispatchEvent(new Event('life-note-captured'));
+        }
     });
 
     return el('section', { class: 'life-surface inbox-capture' }, [text, el('div', { class: 'inbox-capture-actions' }, [saveBtn])]);

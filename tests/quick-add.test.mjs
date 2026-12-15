@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { QUICK_ADD_ACTIONS, quickAddAction } from '../life/quick-add-options.js';
 
 test('Quick Add offers the common captures once, in a useful order', () => {
-    assert.deepEqual(QUICK_ADD_ACTIONS.map((action) => action.id), ['food', 'task', 'note', 'journal', 'habit', 'body', 'wishlist', 'wardrobe']);
+    assert.deepEqual(QUICK_ADD_ACTIONS.map((action) => action.id), ['food', 'task', 'note', 'journal', 'habit', 'body', 'wishlist']);
     assert.equal(new Set(QUICK_ADD_ACTIONS.map((action) => action.id)).size, QUICK_ADD_ACTIONS.length);
     assert.equal(new Set(QUICK_ADD_ACTIONS.map((action) => action.route)).size, QUICK_ADD_ACTIONS.length);
 });
@@ -18,6 +18,6 @@ test('every Quick Add choice is complete and routes through the Life shell', () 
 
 test('a Quick Add choice can be found by id, and an unknown one is absent', () => {
     assert.equal(quickAddAction('task')?.route, '#/tasks/add');
-    assert.equal(quickAddAction('wardrobe')?.section, 'wardrobe');
+    assert.equal(quickAddAction('wardrobe'), null);
     assert.equal(quickAddAction('missing'), null);
 });

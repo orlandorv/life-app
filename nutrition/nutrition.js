@@ -89,8 +89,9 @@ export function initNutrition() {
 /** Called each time the section is opened; always starts on today. `'log'` opens the add sheet. */
 export async function enterNutrition(action = null) {
     await initNutrition();
-    view = 'day';
-    await refresh(localDayId());
+    if (action === 'log') view = 'day';
+    await refresh(action === 'log' ? localDayId() : state.day || localDayId());
+    if (document.body.dataset.section !== 'nutrition') return;
     if (action === 'log') openAddSheet(mealForTime());
 }
 
@@ -459,6 +460,8 @@ function mealPicker() {
                 text: meal.label,
                 onclick: (event) => {
                     sheet.meal = meal.id;
+                    const destination = $('.saved-meal-destination');
+                    if (destination) destination.textContent = 'My meals · Add to ' + meal.label;
                     event.currentTarget.parentElement.querySelectorAll('button').forEach((button) => {
                         const on = button === event.currentTarget;
                         button.classList.toggle('active', on);
@@ -472,6 +475,7 @@ function mealPicker() {
 
 function showSearch() {
     setSheetHeader('Add food');
+    const recent = el('div', { class: 'food-recents' });
     const results = el('div', { class: 'food-results' });
 
     const input = el('input', {
@@ -500,11 +504,12 @@ function showSearch() {
                 icon('barcode', { size: 22 }),
             ]),
         ]),
+        ...(state.savedMeals.length ? [savedMealsBlock()] : []),
+        recent,
         el('div', { class: 'food-shortcuts' }, [
             el('button', { class: 'btn btn-outline btn-small', type: 'button', text: 'Quick add', onclick: () => showQuick() }),
             el('button', { class: 'btn btn-outline btn-small', type: 'button', text: 'Create a food', onclick: () => showCreate() }),
         ]),
-        savedMealsBlock(),
         el('div', { class: 'food-chips-label', text: 'Whole foods' }),
         chipRow(
             CATEGORIES.map((category) => ({ id: category, label: category })),
@@ -537,7 +542,7 @@ function showSearch() {
 function savedMealsBlock() {
     if (!state.savedMeals.length) return null;
     return el('div', { class: 'saved-meals' }, [
-        el('div', { class: 'food-chips-label', text: 'My meals' }),
+        el('div', { class: 'food-chips-label saved-meal-destination', text: 'My meals · Add to ' + mealLabel(sheet.meal) }),
         el('div', { class: 'life-list' }, state.savedMeals.map(savedMealRow)),
     ]);
 }
@@ -733,10 +738,12 @@ function renderResults(results) {
 
     const nodes = [];
 
-    if (saved.length) {
-        nodes.push(el('div', { class: 'history-group-label', text: [query ? 'Your foods' : 'Recent', store?.label].filter(Boolean).join(' · ') }));
-        nodes.push(el('div', { class: 'life-list' }, saved.map(foodRow)));
-    }
+    const recent = $('#food-body .food-recents');
+    const savedGroups = saved.length ? [
+        el('div', { class: 'history-group-label', text: [query ? 'Your foods' : 'Recent', store?.label].filter(Boolean).join(' · ') }),
+        el('div', { class: 'life-list' }, saved.map(foodRow)),
+    ] : [];
+    if (recent) recent.replaceChildren(...savedGroups);
 
     if (whole.length) {
         nodes.push(el('div', { class: 'history-group-label', text: sheet.category ? `Whole foods · ${sheet.category}` : 'Whole foods' }));

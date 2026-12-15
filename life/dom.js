@@ -116,9 +116,23 @@ function restoreFocus(id) {
     }
 }
 
+// One same-route history entry represents the whole sheet stack. Native Back
+// dismisses the top sheet without re-entering the section or resetting a filter.
+const sheetEntry = () => history.state?.lifeSheet === location.href;
+let settleHistory;
+let modalUrl = '';
+window.addEventListener('popstate', () => {
+    if (!stack.length || sheetEntry() || modalUrl !== location.href) return;
+    closeModal();
+    if (stack.length) history.pushState({ ...history.state, lifeSheet: location.href }, '');
+});
+
 export function openModal(id) {
     const modal = document.getElementById(id);
     if (!modal || stack.includes(id)) return;
+    clearTimeout(settleHistory);
+    modalUrl = location.href;
+    if (!stack.length && !sheetEntry()) history.pushState({ ...history.state, lifeSheet: modalUrl }, '');
     const active = document.activeElement;
     openers.set(id, active && active !== document.body ? active : null);
     describeModal(modal);
@@ -145,6 +159,12 @@ export function closeModal(id) {
     if (wasTop) restoreFocus(target);
     else openers.delete(target);
     closeHandlers.get(target)?.forEach((handler) => handler());
+    if (!stack.length && sheetEntry()) {
+        const url = location.href;
+        settleHistory = setTimeout(() => {
+            if (!stack.length && location.href === url && sheetEntry()) history.back();
+        }, 0);
+    }
 }
 
 /** Keeps Tab inside the top sheet: from its last control it wraps to the first, and back. */

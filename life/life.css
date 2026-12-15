@@ -1,7 +1,6 @@
 /* Life's design system: the tokens, type and shared pieces every section is
-   built from. Warm paper and ink by day, night ink by night, one colour per
-   section, and one signature: the Day Dial (see life/game.css) and the arc it
-   is drawn with, which every section reuses for its own progress.
+   built from. Athletic typography, neutral flat surfaces and clear actions.
+   Section colours identify destinations and recorded progress.
    Section-specific styling lives beside its section (e.g. gym/gym.css), and
    reads everything through these tokens — change a colour here, not there. */
 
@@ -14,29 +13,33 @@
 }
 
 :root {
-    /* Surfaces: paper page, white cards, a slightly deeper well for inputs. */
-    --bg: #F6F3EE;
+    /* Neutral canvas, flat surfaces and soft gray input wells. */
+    --bg: #FFFFFF;
     --bg-raised: #FFFFFF;
-    --bg-secondary: #EFEAE3;
-    --border: #E5DED4;
-    --text-primary: #1F1B17;
-    --text-secondary: #6F675D;
+    --bg-secondary: #F5F5F5;
+    --border: #DDDDDD;
+    --text-primary: #111111;
+    --text-secondary: #626262;
 
     /* One colour per section. Inside a section `--primary` becomes its colour
        (see the body[data-section] rules below), so buttons, links, steppers
        and progress all follow it without the section naming a colour. */
-    --ink: #2A2521;
-    --gym: #B04E2A;
-    --nutrition: #3D7A4E;
+    --ink: #111111;
+    --gym: #A04626;
+    --nutrition: #326B43;
     --habits: #6B54B8;
-    --body: #2B7482;
+    --body: #236876;
     --videos: #A23E6D;
     --tasks: #2E5FA3;
     --journal: #4F6478;
     --inbox: #66692A;
     --wishlist: #8A3FA0;
-    --wardrobe: #437A1C;
 
+    --dash-panel: #111111;
+    --dash-panel-text: #FFFFFF;
+    --dash-muted: #C8C8C8;
+    --dash-action: #FFFFFF;
+    --dash-button-ink: #111111;
     --primary: var(--ink);
     /* Text on a --primary / --success / --danger fill. White in light mode;
        dark ink in dark mode, where the fills are lighter. */
@@ -52,17 +55,8 @@
        ≥4.5:1 as text on all three surfaces and under white text. */
     --seal: #83601A;
 
-    /* The light of the hour, washed behind the top of Today (set by
-       body[data-daypart], see home.js). Kept faint enough that secondary text
-       still clears 4.5:1 where the wash is strongest (checked by script). */
-    --wash-morning: rgba(247, 190, 130, 0.24);
-    --wash-afternoon: rgba(240, 210, 130, 0.24);
-    --wash-evening: rgba(236, 160, 128, 0.16);
-    --wash-night: rgba(130, 138, 200, 0.1);
-    --wash: var(--wash-afternoon);
-
-    --card-shadow: 0 1px 2px rgba(64, 44, 24, 0.05), 0 8px 24px -12px rgba(64, 44, 24, 0.14);
-    --card-border: rgba(64, 44, 24, 0.07);
+    --card-shadow: none;
+    --card-border: #E5E5E5;
     --shadow: var(--card-shadow);
 
     /* Strength levels (Gym's muscle map): one terracotta hue, light to dark, so
@@ -80,18 +74,16 @@
     --map-body: var(--bg-secondary);
 
     --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-    /* New York on Apple devices: gives titles a voice without a web font,
-       which a fully offline app couldn't count on having. */
-    --font-display: ui-serif, "New York", "Iowan Old Style", Charter, Georgia, serif;
-    --font-rounded: ui-rounded, "SF Pro Rounded", var(--font-sans);
+    /* System faces keep every section available offline. */
+    --font-display: var(--font-sans);
+    --font-rounded: var(--font-sans);
 
     --nav-height: 64px;
-    --radius: 20px;
-    --radius-sm: 12px;
+    --radius: 12px;
+    --radius-sm: 8px;
     --radius-pill: 999px;
 
-    /* Type scale. Display sizes are New York (titles, the level number); UI sizes
-       are the system face; figures use the rounded face with tabular numbers. */
+    /* Shared type scale. Figures use aligned tabular numerals. */
     --display-xl: 64px; /* the level in the Day Dial */
     --display-l: 34px;  /* page titles, the greeting */
     --display-m: 22px;  /* sheet titles */
@@ -120,16 +112,16 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        /* Night ink, not inverted paper: a deep blue-violet black, so the
-           section colours glow like lamps rather than sit on brown. */
-        --bg: #131117;
-        --bg-raised: #1D1A22;
-        --bg-secondary: #28242E;
-        --border: #353041;
-        --text-primary: #F4EFE8;
-        --text-secondary: #A79FB0;
+        /* Charcoal surfaces with distinct borders and readable metadata. */
+        --bg: #111111;
+        --bg-raised: #1B1B1B;
+        --bg-secondary: #282828;
+        --border: #414141;
+        --text-primary: #F5F5F5;
+        --text-secondary: #B8B8B8;
 
-        --ink: #EFE8F2;
+        --ink: #F5F5F5;
+        --dash-panel: #242424;
         --gym: #E58A62;
         --nutrition: #7DBF8C;
         --habits: #A794E6;
@@ -139,21 +131,15 @@
         --journal: #9EB3C7;
         --inbox: #C4C77F;
         --wishlist: #CC95DB;
-        --wardrobe: #A0D66B;
 
-        --on-accent: #131117;
+        --on-accent: #111111;
         --success: #72B98A;
         --danger: #E8776C;
         --warning: #E0A857;
         --seal: #E2B867;
 
-        --wash-morning: rgba(214, 150, 110, 0.2);
-        --wash-afternoon: rgba(200, 170, 110, 0.16);
-        --wash-evening: rgba(200, 110, 120, 0.2);
-        --wash-night: rgba(88, 96, 190, 0.34);
-
         --card-shadow: none;
-        --card-border: rgba(236, 228, 255, 0.07);
+        --card-border: #363636;
 
         --level-0: #794B36;
         --level-1: #9A5D41;
@@ -174,7 +160,6 @@ body[data-section="tasks"] { --primary: var(--tasks); }
 body[data-section="journal"] { --primary: var(--journal); }
 body[data-section="inbox"] { --primary: var(--inbox); }
 body[data-section="wishlist"] { --primary: var(--wishlist); }
-body[data-section="wardrobe"] { --primary: var(--wardrobe); }
 
 html {
     -webkit-text-size-adjust: 100%;
@@ -319,31 +304,7 @@ body.modal-open {
     opacity: 0.6;
 }
 
-/* Every section page carries the Day Dial's arc in its own colour: a quarter
-   ring centred on the top-right corner, drawn inside a 160px box (so it can't
-   cause sideways scrolling) and in the header's empty corner, so no secondary
-   text sits on it. A wash behind the whole header was tried and pushed
-   light-mode text below 4.5:1. */
-body[data-section]::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 160px;
-    height: 160px;
-    pointer-events: none;
-    z-index: -1;
-    --ring: color-mix(in srgb, var(--primary) 10%, transparent);
-    background: radial-gradient(circle at 100% 0, transparent 128px, var(--ring) 129px, var(--ring) 154px, transparent 155px);
-}
-
-@media (prefers-color-scheme: dark) {
-    body[data-section]::before {
-        --ring: color-mix(in srgb, var(--primary) 14%, transparent);
-    }
-}
-
-/* A card: white on paper in light mode, a lifted panel in dark. */
+/* Flat surfaces use the same border and radius across sections. */
 .life-surface {
     background: var(--bg-raised);
     border: 1px solid var(--card-border);
@@ -422,237 +383,6 @@ body[data-section]::before {
     color: var(--text-secondary);
 }
 
-/* --- Today (home) ------------------------------------------------------- */
-
-.life-home-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 18px 0 22px;
-}
-
-.life-date {
-    margin-bottom: 4px;
-}
-
-.life-greeting {
-    font-family: var(--font-display);
-    font-size: var(--display-l);
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.6px;
-}
-
-/* "Good *morning*": the part of the day in New York italic. */
-.life-greeting em {
-    font-style: italic;
-    font-weight: 500;
-}
-
-/* One quiet line under the greeting that reads the day (dayLine() in dial.js). */
-.life-dayline {
-    margin-top: 6px;
-    font-size: var(--text-m);
-    color: var(--text-secondary);
-}
-
-.life-dayline:empty {
-    display: none;
-}
-
-/* The light of the hour behind the top of Today: dawn, gold, dusk or night. */
-body[data-daypart="morning"] { --wash: var(--wash-morning); }
-body[data-daypart="afternoon"] { --wash: var(--wash-afternoon); }
-body[data-daypart="evening"] { --wash: var(--wash-evening); }
-body[data-daypart="night"] { --wash: var(--wash-night); }
-
-/* The home screen's container, its pages and the wash behind Today are in pager.css. */
-
-.life-home-header .icon-btn {
-    color: var(--text-primary);
-    background: var(--bg-raised);
-    border: 1px solid var(--card-border);
-    box-shadow: var(--card-shadow);
-    border-radius: 50%;
-    width: 42px;
-    height: 42px;
-}
-
-.life-today {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-/* --- Rooms: every section on Today, in one list --------------------------------
-   Each room is the Day Dial in miniature (its arc, in the section's colour), a
-   name in New York, one line of what matters now and at most one action. */
-
-.life-rooms-title {
-    margin: var(--space-3) 4px calc(-1 * var(--space-1));
-}
-
-.life-rooms {
-    overflow: hidden;
-    animation: lifeRise 0.45s var(--ease-settle) both;
-}
-
-@keyframes lifeRise {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: none; }
-}
-
-.life-room {
-    --tone: var(--ink);
-}
-
-.life-room + .life-room {
-    border-top: 1px solid var(--card-border);
-}
-
-.life-room[data-tone="gym"] { --tone: var(--gym); }
-.life-room[data-tone="nutrition"] { --tone: var(--nutrition); }
-.life-room[data-tone="habits"] { --tone: var(--habits); }
-.life-room[data-tone="body"] { --tone: var(--body); }
-.life-room[data-tone="videos"] { --tone: var(--videos); }
-.life-room[data-tone="tasks"] { --tone: var(--tasks); }
-.life-room[data-tone="journal"] { --tone: var(--journal); }
-.life-room[data-tone="inbox"] { --tone: var(--inbox); }
-.life-room[data-tone="wishlist"] { --tone: var(--wishlist); }
-.life-room[data-tone="wardrobe"] { --tone: var(--wardrobe); }
-
-.life-room-head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding-right: var(--space-4);
-}
-
-/* The arc and the words together open the section. */
-.life-room-link {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 13px 4px 13px var(--space-4);
-    color: var(--text-primary);
-    text-decoration: none;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.life-room-link:active {
-    opacity: 0.7;
-}
-
-.life-room-arc {
-    flex-shrink: 0;
-    width: 44px;
-    height: 44px;
-    overflow: visible;
-}
-
-.life-room-track {
-    fill: none;
-    stroke: var(--tone);
-    stroke-opacity: 0.17;
-    stroke-width: 4.5;
-}
-
-.life-room-fill {
-    fill: none;
-    stroke: var(--tone);
-    stroke-width: 4.5;
-    stroke-linecap: round;
-    transition: stroke-dashoffset var(--dur-fill) var(--ease-fill);
-}
-
-.life-room-label {
-    font-family: var(--font-rounded);
-    font-size: 12px;
-    font-weight: 700;
-    text-anchor: middle;
-    fill: var(--tone);
-    font-variant-numeric: tabular-nums;
-}
-
-.life-room-label.small {
-    font-size: 10px;
-}
-
-.life-room-text {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-}
-
-.life-room-name {
-    font-family: var(--font-display);
-    font-size: var(--display-s);
-    font-weight: 600;
-    letter-spacing: -0.2px;
-    line-height: 1.2;
-}
-
-.life-room-line {
-    font-size: var(--text-s);
-    color: var(--text-secondary);
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-}
-
-.life-room-line.warn {
-    color: var(--danger);
-    font-weight: 600;
-}
-
-/* The one action a room offers: a pill in its colour (quiet once done). */
-.life-room-go {
-    flex-shrink: 0;
-    max-width: 46%;
-    padding: 8px 14px;
-    border-radius: var(--radius-pill);
-    background: var(--tone);
-    color: var(--on-accent);
-    font-size: var(--text-s);
-    font-weight: 650;
-    text-decoration: none;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.life-room-go.quiet {
-    background: color-mix(in srgb, var(--tone) 13%, transparent);
-    color: var(--tone);
-}
-
-.life-room-go:active {
-    transform: scale(0.96);
-}
-
-/* What a room shows below its line: today's habits, the mood buttons. */
-.life-room-body {
-    padding: 0 var(--space-4) var(--space-3) calc(var(--space-4) + 44px + 14px);
-    margin-top: calc(-1 * var(--space-1));
-}
-
-.life-room-note {
-    font-size: var(--text-s);
-    color: var(--text-secondary);
-}
-
-.life-room-more {
-    display: inline-block;
-    margin-top: var(--space-1);
-}
-
 .life-review-row[data-tone="life"] { --tone: var(--ink); }
 .life-review-row[data-tone="gym"] { --tone: var(--gym); }
 .life-review-row[data-tone="nutrition"] { --tone: var(--nutrition); }
@@ -660,10 +390,9 @@ body[data-daypart="night"] { --wash: var(--wash-night); }
 .life-review-row[data-tone="body"] { --tone: var(--body); }
 .life-review-row[data-tone="journal"] { --tone: var(--journal); }
 
-/* The Sunday review: one card, a row per section, each opening that section. */
+/* The week-to-date review: one card, a row per section, each opening that section. */
 .life-review {
     padding: 16px 18px 8px;
-    animation: lifeRise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .life-review-head {
@@ -759,79 +488,6 @@ body[data-daypart="night"] { --wash: var(--wash-night); }
     font-weight: 600;
 }
 
-/* Habits: tick straight from Today. */
-.life-habit-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin: 0 -8px;
-    margin-left: -8px;
-}
-
-.life-habit {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    padding: 9px 8px;
-    border: none;
-    border-radius: 12px;
-    background: none;
-    font-family: inherit;
-    font-size: 16px;
-    text-align: left;
-    color: var(--text-primary);
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.life-habit:active {
-    background: var(--bg-secondary);
-}
-
-.life-tick {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    border: 2px solid color-mix(in srgb, var(--tone) 45%, var(--border));
-    color: var(--on-accent);
-    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
-}
-
-.life-habit.done .life-tick {
-    background: var(--tone);
-    border-color: var(--tone);
-}
-
-.life-habit:active .life-tick {
-    transform: scale(0.88);
-}
-
-.life-habit.done .life-habit-name {
-    color: var(--text-secondary);
-    text-decoration: line-through;
-    text-decoration-color: color-mix(in srgb, var(--text-secondary) 50%, transparent);
-}
-
-.life-habit-name {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.life-habit-streak {
-    display: flex;
-    align-items: center;
-    gap: 3px;
-    font-size: 13px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--tone);
-}
-
 /* --- Backup nudge and sheet ------------------------------------------------ */
 
 .life-banner {
@@ -916,54 +572,6 @@ body[data-daypart="night"] { --wash: var(--wash-night); }
     border-top: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
 }
 
-/* Routines on Today: step progress under the name, a chevron to the checklist. */
-.life-habit-name small {
-    display: block;
-    font-size: 13px;
-    color: var(--text-secondary);
-}
-
-.life-tick > span {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--tone);
-    font-variant-numeric: tabular-nums;
-}
-
-.life-habit-open {
-    color: var(--text-secondary);
-}
-
-/* Weekly weigh-in reminder on Today: a slim Body-toned card above the blocks. */
-.life-reminder {
-    --tone: var(--body);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 14px 14px 16px;
-    background: color-mix(in srgb, var(--tone) 10%, var(--bg-raised));
-    border: 1px solid color-mix(in srgb, var(--tone) 28%, transparent);
-    border-radius: var(--radius);
-    animation: lifeRise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.life-reminder-text {
-    flex: 1;
-    font-size: 14px;
-    line-height: 1.4;
-}
-
-.life-reminder-text strong {
-    display: block;
-    font-weight: 650;
-}
-
-.life-reminder-action {
-    flex-shrink: 0;
-    background: var(--tone);
-    color: var(--on-accent);
-}
-
 /* Action bar at the bottom of a sheet whose body is built in JS: stays in reach while it scrolls. */
 .sheet-actions {
     margin: 18px -20px -20px;
@@ -986,15 +594,4 @@ body[data-daypart="night"] { --wash: var(--wash-night); }
     width: 20px;
     height: 20px;
     accent-color: var(--primary);
-}
-
-/* The Videos card's line about books waiting: one line, cut with an ellipsis. */
-.life-books-line {
-    display: block;
-    max-width: 100%;
-    margin: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-align: left;
 }

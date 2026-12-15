@@ -543,8 +543,7 @@
     .life-up-fill,
     .life-up-ray,
     .life-up-num,
-    .life-game-chip.pop,
-    .life-rooms {
+    .life-game-chip.pop {
         animation: none !important;
     }
 }

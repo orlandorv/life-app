@@ -1,7 +1,7 @@
 // Bump this on every deploy that changes any cached file. Old caches are
 // dropped automatically on activate, so this one line is the whole release
 // process — nothing else in here needs to change per deploy.
-const CACHE_VERSION = 'v134';
+const CACHE_VERSION = 'v136';
 const CACHE_NAME = `life-${CACHE_VERSION}`;
 
 // Registered as a relative path from index.html, so these resolve under
@@ -77,8 +77,10 @@ const APP_SHELL = [
     './life/links.js',
     './life/categories.js',
     './life/achievements.js',
-    './life/pager.js',
-    './life/pager.css',
+    './life/milestones.js',
+    './life/dashboard.css',
+    './life/day-plan.js',
+    './life/progress-page.js',
     './life/quick-add.js',
     './life/quick-add-options.js',
     './life/game-rules.js',
@@ -95,11 +97,6 @@ const APP_SHELL = [
     './tasks/ics.js',
     './tasks/recurrence.js',
     './tasks/completions.js',
-    './wardrobe/organize.js',
-    './wardrobe/store.js',
-    './wardrobe/photo.js',
-    './wardrobe/wardrobe.js',
-    './wardrobe/wardrobe.css',
     './manifest.webmanifest',
     './gym/js/app.js',
     './gym/js/db.js',

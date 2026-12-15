@@ -1,13 +1,13 @@
 {
     "name": "Life",
     "short_name": "Life",
-    "description": "Your life in one offline app — starting with a workout tracker.",
+    "description": "Daily priorities, routines and training in one offline planner.",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
     "orientation": "portrait",
-    "background_color": "#F6F3EE",
-    "theme_color": "#F6F3EE",
+    "background_color": "#FFFFFF",
+    "theme_color": "#FFFFFF",
     "icons": [
         { "src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png" },
         { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

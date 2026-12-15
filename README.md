@@ -1,8 +1,9 @@
 # Life
 
 Life is a mobile-first personal app that works offline and installs as a PWA.
-It brings daily planning, health, training, media, shopping and wardrobe tools
-into one calm home screen. It is a static application built with vanilla
+Today opens with your daily priorities, scheduled habits, weekly workouts and
+one suggested next action. Plan organises the coming week, Progress reviews
+what you completed and Library opens all nine sections. It is a static application built with vanilla
 JavaScript ES modules, HTML and CSS: there are no package dependencies, build
 steps or remote application servers.
 
@@ -21,6 +22,12 @@ Open `http://localhost:8000`. Run the complete test suite with:
 node --test "tests/*.test.mjs"
 ```
 
+The optional mobile walkthrough uses an external Playwright installation and a disposable browser profile. It runs against a local server under a GitHub Pages-style subpath. Set `LIFE_AXE_PATH` to an external `axe.min.js` to include accessibility checks.
+
+```bash
+LIFE_PLAYWRIGHT_PATH=/path/to/playwright LIFE_BROWSER_CHANNEL=chrome node tools/check-dashboard.mjs
+```
+
 ## Repository map
 
 ```text
@@ -35,7 +42,6 @@ journal/            Daily check-ins and patterns
 inbox/               Notes and ideas
 videos/              Watch, movies, television and books
 wishlist/            Planned purchases
-wardrobe/            Clothing items and outfits
 tests/               Node tests and repository invariant checks
 tools/               Maintenance scripts
 sw.js                Versioned offline application shell

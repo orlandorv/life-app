@@ -91,8 +91,7 @@ import { makeCategories } from '../life/categories.js';
 /**
  * The categories offered as one-tap choices, in the order they are listed in. A
  * category is free text, though: type any other name and it becomes a group the
- * first time something is filed under it. These are only the usual ones. (The rules
- * themselves are shared with the Wardrobe: life/categories.js.)
+ * first time something is filed under it. These are only the usual ones.
  */
 export const PRESET_CATEGORIES = ['Perfumes', 'Clothing', 'Shoes', 'Accessories', 'Tech', 'Home'];
 

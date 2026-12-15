@@ -7,17 +7,34 @@ import { initTemplates, renderTemplates } from './templates.js';
 import { initPicker } from './picker.js';
 import { initTimer } from './timer.js';
 import { initSfx } from './sfx.js';
-import { initWorkout, render as renderWorkout, startWorkout, resumeActive } from './workout.js';
+import { initWorkout, render as renderWorkout, startWorkout, resumeActive, saveRestDeadline } from './workout.js';
 import { renderRecords } from './records.js';
 import { initHistory, renderHistory } from './history.js';
 import { initCheckin } from './checkin.js';
 import { initSettings } from './settings.js';
 import { initRewards, renderRewards } from './rewards.js';
-import { syncProgressLedger } from './progress.js';
+
+// Keep inactive charts and the exercise catalogue off the first-render path.
+const drawnTabs = new Set();
+function prepareTab(tab) {
+    if (drawnTabs.has(tab)) return;
+    const pages = { today: () => { renderWorkout(); renderTemplates(); }, library: renderLibrary,
+        history: renderHistory, prs: renderRecords, rewards: renderRewards };
+    pages[tab]();
+    drawnTabs.add(tab);
+}
+
+export function enterGym() {
+    prepareTab(document.querySelector('#gym-section .nav-btn.active')?.dataset.tab || 'today');
+}
 
 function switchTab(tab) {
+    prepareTab(tab);
     $$('#gym-section .tab-content').forEach((section) => section.classList.toggle('active', section.id === `${tab}-tab`));
-    $$('#gym-section .nav-btn').forEach((button) => button.classList.toggle('active', button.dataset.tab === tab));
+    $$('#gym-section .nav-btn').forEach((button) => {
+        button.classList.toggle('active', button.dataset.tab === tab);
+        button.setAttribute('aria-pressed', String(button.dataset.tab === tab));
+    });
     window.scrollTo(0, 0);
 }
 
@@ -52,6 +69,7 @@ function renderAll() {
 export async function reloadGym() {
     setUnit(await database.getSetting('unit', getUnit()));
     await Promise.all([loadExercises(), loadTemplates(), loadWorkouts(), loadCheckins(), loadProgressLedger(), loadGoals()]);
+    await resumeActive();
     renderAll();
 }
 
@@ -73,7 +91,7 @@ export async function bootGym() {
     initChrome();
     initLibrary();
     initPicker();
-    initTimer();
+    initTimer(saveRestDeadline);
     initSfx();
     initRewards();
     initWorkout({
@@ -95,9 +113,4 @@ export async function bootGym() {
     initSettings({ onDataChanged: renderAll, onUnitChanged: renderAll });
 
     await resumeActive();
-    // Seals this week's session target and draws its quests before anything
-    // renders, so the tab never shows a week with neither.
-    await syncProgressLedger();
-
-    renderAll();
 }

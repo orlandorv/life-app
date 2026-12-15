@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildWeeklyReview, reviewRows as reviewRowsRaw, isReviewDay, REVIEW_WEEKDAY } from '../life/review.js';
+import { buildWeeklyReview, reviewRows as reviewRowsRaw } from '../life/review.js';
 import { localDayId } from '../life/dates.js';
 
 // The week of Monday 2 November 2026 to Sunday 8 November.
@@ -21,10 +21,13 @@ const review = (inputs) => buildWeeklyReview({ today: SUN, ...inputs });
 const plain = (text) => (text == null ? text : text.replace(/\u00a0/g, ' '));
 const reviewRows = (r, options) => reviewRowsRaw(r, options).map((row) => ({ ...row, text: plain(row.text), detail: plain(row.detail) }));
 
-test('only Sunday is review day', () => {
-    assert.equal(REVIEW_WEEKDAY, 6);
-    assert.equal(isReviewDay('2026-11-08'), true);
-    for (const day of ['2026-11-02', '2026-11-05', '2026-11-07', '2026-11-09']) assert.equal(isReviewDay(day), false, day);
+test('the weekly review is available on every day of the week', () => {
+    for (let i = 2; i <= 8; i++) {
+        const today = '2026-11-0' + i;
+        const weekly = buildWeeklyReview({ today, journalEntries: [{ day: today, mood: 4 }] });
+        assert.equal(weekly.weekStart, MON);
+        assert.equal(weekly.weekEnd, today);
+    }
 });
 
 test('nothing to review is nothing, not an empty card', () => {

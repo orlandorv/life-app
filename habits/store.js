@@ -21,7 +21,7 @@ export const state = {
 
 export async function loadHabits() {
     const habits = await lifeDb.getAll('habits');
-    state.habits = habits.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    state.habits = habits.sort((a, b) => (a.createdAt ?? '').localeCompare(b.createdAt ?? ''));
 }
 
 export async function loadLogs() {
@@ -145,7 +145,7 @@ export async function toggleDone(habitId, day) {
     }
 }
 
-async function setDone(habitId, day, done) {
+export async function setDone(habitId, day, done) {
     if (doneDays(habitId).has(day) !== done) await toggleDone(habitId, day);
 }
 

@@ -80,32 +80,36 @@ export async function updateTask(task, { title, date, time, note, repeat = null 
     return updated;
 }
 
-export async function setDone(task, done) {
-    const updated = { ...task, done, doneAt: done ? new Date().toISOString() : null };
-    if (done) {
-        // The task and the record that it was finished today, in one transaction.
-        await lifeDb.putAll([['tasks', updated], ['taskLogs', completionRow(task.id, localDayId())]]);
-    } else {
-        await lifeDb.put('tasks', updated);
-        // Un-ticking takes back that day's completion (the day it was ticked, not necessarily today).
-        const day = completedDay(task);
-        if (day) await lifeDb.delete('taskLogs', logId(task.id, day));
+async function changeCompletion(task, change) {
+    const updated = await lifeDb.updateTaskCompletion(task.id, change);
+    if (!updated) {
+        state.tasks = state.tasks.filter(t => t.id !== task.id);
+        throw new Error('This task has been deleted.');
     }
-    state.tasks = state.tasks.map((existing) => (existing.id === task.id ? updated : existing));
+    state.tasks = state.tasks.map(t => t.id === task.id ? updated : t);
     return updated;
 }
 
-/**
- * Ticks a task. A plain one becomes done (and is cleared 24 hours later); a
- * repeating one isn't done at all, it moves to its next date and carries on.
- * Returns the task as saved.
- */
-export async function completeTask(task, today = localDayId()) {
+export function setDone(task, done) {
+    return changeCompletion(task, current => {
+        if (current.repeat || current.done === done) return null;
+        if (!done && current.doneAt !== task.doneAt) return null;
+        const day = completedDay(current);
+        return {
+            task: { ...current, done, doneAt: done ? new Date().toISOString() : null },
+            log: done ? completionRow(task.id, localDayId()) : null,
+            removeLog: !done && day ? logId(task.id, day) : null,
+        };
+    });
+}
+
+/** Complete this occurrence once, even when another tab still shows its old date. */
+export function completeTask(task, today = localDayId()) {
     if (!task.repeat) return setDone(task, true);
-    const rolled = rolledTask(task, today);
-    await lifeDb.putAll([['tasks', rolled], ['taskLogs', completionRow(task.id, today)]]);
-    state.tasks = state.tasks.map((existing) => (existing.id === task.id ? rolled : existing));
-    return rolled;
+    return changeCompletion(task, current => {
+        if (!current.repeat || current.date !== task.date) return null;
+        return { task: rolledTask(current, today), log: completionRow(current.id, today) };
+    });
 }
 
 export async function deleteTask(id) {

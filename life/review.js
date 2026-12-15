@@ -1,4 +1,4 @@
-import { localDayId, weekdayIndex, weekStartId } from './dates.js';
+import { localDayId, weekStartId } from './dates.js';
 import { average, weeklyAverages } from '../body/stats.js';
 import { weekCells, weekProgress, isWeekly } from '../habits/streaks.js';
 import { weekSummary, weekDays } from '../nutrition/week.js';
@@ -7,19 +7,14 @@ import { entryMetBar } from '../gym/js/progression.js';
 import { toDisplay, formatNumber } from '../gym/js/units.js';
 
 /**
- * The weekly review: how the week went, one line per section, shown on Today
- * every Sunday. Pure (no DOM, no storage), so what it counts is checked in Node.
+ * The weekly review: how the week went, one line per section, shown on Progress
+ * throughout the week. Pure (no DOM, no storage), so what it counts is checked in Node.
  *
  * It only reads what the sections already keep, and counts it the way they do:
  * a day you didn't log is a gap, never a zero (so an average is over the days
  * that have the number), and a section with nothing to say this week is left
  * out rather than shown empty.
  */
-
-/** Monday=0 … Sunday=6, like `weekdayIndex`. */
-export const REVIEW_WEEKDAY = 6;
-
-export const isReviewDay = (today) => weekdayIndex(today) === REVIEW_WEEKDAY;
 
 const rounded = (value, places = 1) => Math.round(value * 10 ** places) / 10 ** places;
 

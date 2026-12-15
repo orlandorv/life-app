@@ -2,65 +2,6 @@ import { el } from './dom.js';
 import { icon } from './icons.js';
 import { achievements } from './achievements.js';
 
-/**
- * The home screen's pages: Explore, Today, and Achievements, side by side in a row
- * you swipe along (`#life-pager`, a horizontal scroll container that snaps to a page).
- * Each page scrolls up and down on its own, so being half way down Today never hides the
- * top of Achievements. The dots under it say where you are and jump to a page.
- *
- * Nothing here is remembered: opening the home screen always starts on Today in the centre.
- */
-
-const pager = () => document.getElementById('life-pager');
-const pages = () => [...document.querySelectorAll('#life-pager > .life-page')];
-const dots = () => [...document.querySelectorAll('#life-pager-dots button')];
-const todayIndex = () => pages().findIndex((page) => page.id === 'life-page-today');
-
-/** Which page is showing: the nearest one to where the row is scrolled. */
-function pageIndex() {
-    const row = pager();
-    return row?.clientWidth ? Math.round(row.scrollLeft / row.clientWidth) : 0;
-}
-
-function syncDots() {
-    const here = pageIndex();
-    dots().forEach((dot, n) => {
-        dot.classList.toggle('active', n === here);
-        if (n === here) dot.setAttribute('aria-current', 'true');
-        else dot.removeAttribute('aria-current');
-    });
-}
-
-/** Slides to a page (without the slide when the person has asked for less motion). */
-export function goToPage(n) {
-    const row = pager();
-    if (!row) return;
-    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    row.scrollTo({ left: n * row.clientWidth, behavior: calm ? 'auto' : 'smooth' });
-}
-
-/** Back to Today in the centre, each page at its top. */
-export function resetPager() {
-    const row = pager();
-    if (!row) return;
-    row.scrollLeft = Math.max(0, todayIndex()) * row.clientWidth;
-    pages().forEach((page) => {
-        page.scrollTop = 0;
-    });
-    syncDots();
-}
-
-export function initPager() {
-    const row = pager();
-    if (!row) return;
-    // Cheap enough (three buttons) to run on every scroll event.
-    row.addEventListener('scroll', syncDots, { passive: true });
-    window.addEventListener('resize', syncDots);
-    dots().forEach((dot, n) => dot.addEventListener('click', () => goToPage(n)));
-}
-
-// --- Achievements -----------------------------------------------------------------------
-
 const MORE_BADGES = 12;
 
 /** One ladder: its number, its steps (earned ones gold), and how far to the next. */
@@ -109,19 +50,5 @@ function badgesCard(badges, total) {
  */
 export function renderAchievements({ stats, badges = [], badgesTotal = 0 }) {
     const result = achievements(stats, { badgesEarned: badges.length, badgesTotal });
-    const line = document.getElementById('life-achievements-line');
-    if (line) line.textContent = result.earned ? 'Keep building on what you’ve done.' : 'Every journey starts somewhere.';
-    const next = result.ladders.find((ladder) => ladder.next !== null);
-    document.getElementById('life-achievements-hero')?.replaceChildren(
-        el('span', { class: 'life-achievements-hero-kicker', text: 'Your collection' }),
-        el('div', { class: 'life-achievements-hero-main' }, [
-            el('span', { class: 'life-achievements-hero-number', text: String(result.earned) }),
-            el('span', { class: 'life-achievements-hero-label', text: result.earned === 1 ? 'milestone earned' : 'milestones earned' }),
-        ]),
-        el('div', { class: 'life-achievements-hero-next' }, [
-            icon('spark', { size: 20 }),
-            el('span', { text: next ? `Up next · ${next.title}: ${next.nextLabel}` : 'Every listed milestone reached.' }),
-        ]),
-    );
     document.getElementById('life-achievements')?.replaceChildren(...result.ladders.map(ladderCard), badgesCard(badges, result.badges.total));
 }

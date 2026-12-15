@@ -53,7 +53,8 @@ export function initVideos() {
 export async function enterVideos(action = null) {
     await initVideos();
     await Promise.all([loadVideos(), loadBooks(), loadScreens()]);
-    view = action === 'books' || action === 'book' ? 'books' : action === 'screens' || action === 'screen' ? 'screens' : 'videos';
+    if (document.body.dataset.section !== 'videos') return;
+    if (action) view = action === 'books' || action === 'book' ? 'books' : action === 'screens' || action === 'screen' ? 'screens' : 'videos';
     renderVideos();
     if (action === 'add') openVideoModal();
     if (action === 'book') addBookSheet();

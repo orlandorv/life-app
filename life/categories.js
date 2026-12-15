@@ -1,6 +1,5 @@
 /**
- * Free-text categories with a few usual ones offered — the rules the Wishlist and the
- * Wardrobe share. Pure (no DOM, no storage), so they are checked in Node.
+ * Free-text categories with optional presets. These rules are checked in Node.
  *
  * A category is whatever you type; a few presets are offered as one-tap choices, and
  * any other name becomes a group the first time something is filed under it. The same

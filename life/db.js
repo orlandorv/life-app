@@ -13,7 +13,7 @@ import { LIFE_STORES, DEVICE_SETTINGS } from './backup-format.js';
 import { standAsideForUpgrade } from './storage-errors.js';
 
 const DB_NAME = 'LifeDB';
-const DB_VERSION = 14;
+const DB_VERSION = 15;
 
 
 /** Fired on `window` after a write to something the game scores (never from an import, so a restore can't celebrate). */
@@ -157,6 +157,10 @@ class LifeDatabase {
                     store.createIndex('day', 'day', { unique: false });
                 }
 
+                if (!db.objectStoreNames.contains('dailyPlans')) {
+                    db.createObjectStore('dailyPlans', { keyPath: 'day' });
+                }
+
                 // v14 — Wardrobe: the items, one small photo each (`{ id: itemId, data }`, a
                 // data URL kept apart so listing items never carries photos) and outfits
                 // (a name and a list of item ids).
@@ -296,6 +300,43 @@ class LifeDatabase {
                 throw error;
             }
         });
+    }
+
+    /** A completion changes the task and its dated log as one operation. Read the
+     * current version under the write lock so an old tab cannot roll a series twice. */
+    updateTaskCompletion(id, change) {
+        let result;
+        return this._run(['tasks', 'taskLogs'], 'readwrite', tx => {
+            const tasks = tx.objectStore('tasks');
+            const logs = tx.objectStore('taskLogs');
+            const read = tasks.get(id);
+            read.onsuccess = () => {
+                result = read.result;
+                if (!result) return;
+                const update = change(result);
+                if (!update) return;
+                result = update.task;
+                tasks.put(result);
+                if (update.log) logs.put(update.log);
+                if (update.removeLog) logs.delete(update.removeLog);
+            };
+        }).then(() => {
+            announce(['taskLogs']);
+            return result;
+        });
+    }
+
+    /** Read and reconcile the daily selection in one transaction across tabs. */
+    updateDayPlan(day, reconcile) {
+        let result;
+        return this._run('dailyPlans', 'readwrite', tx => {
+            const store = tx.objectStore('dailyPlans');
+            const request = store.get(day);
+            request.onsuccess = () => {
+                result = reconcile(request.result);
+                if (JSON.stringify(result) !== JSON.stringify(request.result) && (result.taskIds.length || result.pin || result.used?.length || result.feedback || request.result)) store.put(result);
+            };
+        }).then(() => result);
     }
 
     async getSetting(key, fallback = null) {

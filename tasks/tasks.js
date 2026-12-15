@@ -38,8 +38,10 @@ export function initTasks() {
 export async function enterTasks(action = null) {
     await initTasks();
     await loadTasks();
+    if (document.body.dataset.section !== 'tasks') return;
     renderTasks();
     if (action === 'add') openTaskModal();
+    else if (/^add:\d{4}-\d{2}-\d{2}$/.test(action)) openTaskModal(null, action.slice(4));
 }
 
 async function refresh() {
@@ -256,9 +258,9 @@ async function shareCalendarFile(task) {
 
 // --- Add / edit sheet ----------------------------------------------------------
 
-function openTaskModal(task = null) {
+function openTaskModal(task = null, day = localDayId()) {
     $('#task-modal-title').textContent = task ? 'Edit task' : 'New task';
-    clear($('#task-body')).append(taskForm(task));
+    clear($('#task-body')).append(taskForm(task, day));
     openModal('task-modal');
 }
 
@@ -283,8 +285,7 @@ function timeField(existingTime) {
     };
 }
 
-function taskForm(task) {
-    const today = localDayId();
+function taskForm(task, today) {
     const title = el('input', { class: 'form-input', type: 'text', placeholder: 'What needs doing', maxlength: 120, value: task?.title ?? '' });
     const date = el('input', { class: 'form-input', type: 'date', value: task?.date ?? today });
     const time = timeField(task?.time ?? null);

@@ -15,6 +15,7 @@ import {
 
 // One valid row per store, shaped like what each section's own add/save writes.
 const SAMPLE = {
+    dailyPlans: { day: '2026-11-01', taskIds: ['t1'], pin: { kind: 'task', id: 't1' } },
     foods: { id: 'f1', name: 'Oats' },
     nutritionEntries: { id: 'n1', day: '2026-11-01', name: 'Oats' },
     habits: { id: 'h1', name: 'Stretch', days: [0, 2, 4], startDay: '2026-10-01', timeOfDay: 'night' },
@@ -109,6 +110,7 @@ test('summarize counts what the import preview shows', () => {
     assert.equal(counts.journalDays, 1);
     assert.equal(counts.notes, 1);
     assert.equal(counts.tasks, 1);
+    assert.equal(counts.dailyPlans, 1);
     assert.equal(counts.savedMeals, 1);
     assert.equal(counts.wishlist, 1);
     assert.equal(counts.books, 1);
@@ -147,4 +149,23 @@ test('wardrobe rows: photos must be image data of a sensible size, prices positi
     bad('wishlist', { ...SAMPLE.wishlist, wardrobeId: 4 });
     const { wardrobeId, ...before } = SAMPLE.wishlist;
     assert.doesNotThrow(() => inspectBackup(file(life({ wishlist: [before] }))), 'a wishlist item from before the link existed');
+});
+
+test('a pre-dashboard backup retains Wardrobe items, photos, outfits and Wishlist references', () => {
+    const old = life();
+    delete old.dailyPlans;
+    const restored = inspectBackup(file(old)).life;
+    for (const store of ['wardrobe', 'wardrobePhotos', 'outfits', 'wishlist']) {
+        assert.deepEqual(restored[store], old[store]);
+    }
+    assert.deepEqual(inspectBackup(file(restored)).life, restored);
+});
+
+test('daily priority references and legacy photos reject damaged input', () => {
+    for (const patch of [{ taskIds: ['t','t'] }, { taskIds: ['a','b','c','d'] }, { pin: { kind: 'unknown', id: 'x' } }, { used: [null] }, { feedback: {} }]) {
+        assert.throws(() => inspectBackup(file(life({ dailyPlans: [{ ...SAMPLE.dailyPlans, ...patch }] }))), /damaged/);
+    }
+    for (const data of ['data:text/html;base64,abc', 'data:image/jpeg;base64,' + 'A'.repeat(600000)]) {
+        assert.throws(() => inspectBackup(file(life({ wardrobePhotos: [{ id: 'c1', data }] }))), /damaged/);
+    }
 });

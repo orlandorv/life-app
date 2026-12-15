@@ -72,6 +72,7 @@ export function initBody() {
 export async function enterBody(action = null) {
     await initBody();
     await loadEntries();
+    if (document.body.dataset.section !== 'body') return;
     renderBody();
     if (action === 'log') openEntryModal(localDayId());
 }

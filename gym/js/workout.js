@@ -16,7 +16,7 @@ import { goalStatus, reachedGoalIds, sortGoals } from './goals.js';
 import { goalLabel, goalProgressText } from './goals-ui.js';
 import { computeProgress, syncProgressLedger } from './progress.js';
 import { showWorkoutSummary } from './rewards.js';
-import { startRest, stopRest, isResting } from './timer.js';
+import { startRest, stopRest, restoreRest, isResting } from './timer.js';
 import { canVibrate, playSetComplete, playWorkoutFinished } from './sfx.js';
 import { getUnit, toDisplay, fromDisplay, stepWeight, weightPrecision, formatNumber, formatWeight, formatDuration, formatStopwatch } from './units.js';
 
@@ -163,6 +163,15 @@ async function persist() {
     }
 }
 
+export const currentWorkout = () => session;
+
+export function saveRestDeadline(deadline) {
+    if (!session) return;
+    if (deadline) session.restEndsAt = deadline;
+    else delete session.restEndsAt;
+    return persist();
+}
+
 export async function startWorkout(templateId = null) {
     if (session) {
         toast('Finish or discard the current workout first');
@@ -191,6 +200,7 @@ export async function startWorkout(templateId = null) {
 
 export async function resumeActive() {
     session = state.activeWorkout;
+    restoreRest(session?.restEndsAt);
     if (session) acquireWakeLock();
 }
 
@@ -234,6 +244,7 @@ async function finishWorkout() {
         .map((entry) => ({ ...entry, sets: entry.sets.filter((s) => s.done && !s.warmup) }))
         .filter((entry) => entry.sets.length > 0 || entry.note?.trim());
     const finished = { ...session, entries, status: 'completed', finishedAt: new Date().toISOString() };
+    delete finished.restEndsAt;
 
     // Snapshotted before the save, while `state.workouts` still excludes this
     // session — diffing the two derived snapshots is what tells the summary
@@ -499,7 +510,7 @@ function setRow(entry, set, index, label, refreshSets, refreshProgress, weightCo
         value: set.reps,
         min: 1, // a logged set can't have zero reps
         max: 999,
-        label: 'reps',
+        label: `reps for set ${label}`,
         className: 'stepper-set',
         onChange: (value) => { set.reps = value; updateBanner(); refreshProgress(); persist(); },
     });
@@ -513,7 +524,7 @@ function setRow(entry, set, index, label, refreshSets, refreshProgress, weightCo
         value: toDisplay(set.weightKg, unit),
         min: 0,
         max: 2000,
-        label: 'weight',
+        label: `weight in ${unit} for set ${label}`,
         decimals: true,
         precision: weightPrecision(unit),
         className: 'stepper-set',
@@ -546,7 +557,7 @@ function setRow(entry, set, index, label, refreshSets, refreshProgress, weightCo
               value: set.rir ?? DEFAULTS.rir,
               min: 0,
               max: 10,
-              label: 'RIR',
+              label: `reps in reserve for set ${label}`,
               className: 'stepper-compact',
               onChange: (value) => { set.rir = value; refreshProgress(); persist(); },
           });
@@ -555,6 +566,7 @@ function setRow(entry, set, index, label, refreshSets, refreshProgress, weightCo
         class: `set-check${set.done ? ' done' : ''}`,
         type: 'button',
         'aria-label': `Mark set ${label} done`,
+        'aria-pressed': String(set.done),
     }, [icon('check', { size: 20 })]);
 
     // The index cell doubles as the delete control while the block is in edit
@@ -587,6 +599,7 @@ function setRow(entry, set, index, label, refreshSets, refreshProgress, weightCo
         // under your thumb and other rows keep any half-typed values.
         row.classList.toggle('done', set.done);
         check.classList.toggle('done', set.done);
+        check.setAttribute('aria-pressed', String(set.done));
         updateBanner();
         syncElapsedTimer();
         refreshProgress();
