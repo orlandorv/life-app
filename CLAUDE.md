@@ -166,7 +166,7 @@ A habit is either on **fixed days** (`days`, Monday=0…Sunday=6) or has a **wee
 
 `life/home.js` renders Today and Plan, the three metric breakdowns, pin replacement and the grouped Library. Refresh on return and local-day rollover. Plan shows the full date and task groups for Today or Tomorrow, with separate overdue priorities, all-day work, timed schedule and completed rows. Each row opens its section-owned editor in place. Separate tick buttons complete open tasks and simple habits. Closing an editor refreshes the current dashboard view. Plan links to the full Tasks list. Habits stay in Today and Habits. Quick actions open food logging, Habits and today's Journal. The global Add sheet routes to section-owned forms, including note capture.
 
-`life/progress-page.js` composes seven-day history, the week-to-date review, Day Dial, training records and milestones on demand. The collapsed Dashboard feedback panel shows suggestions used in the last seven days and saves a short local note. `life/milestones.js` renders the ladders from the pure rules in `life/achievements.js`.
+`life/progress-page.js` opens with workouts, habit completions and completed daily priorities for the current week, followed by the week-to-date review, seven-day XP history, Day Dial, training records and milestones. Priority totals count completed task logs intersecting saved daily priority selections, so older days without a saved selection are excluded. The collapsed Dashboard feedback panel shows suggestions used in the last seven days and saves a short local note. `life/milestones.js` renders the ladders from the pure rules in `life/achievements.js`.
 
 ### LifeDB (`life/db.js`)
 

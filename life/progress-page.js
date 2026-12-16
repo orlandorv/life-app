@@ -98,7 +98,8 @@ export async function renderProgress(isCurrent) {
     const today = localDayId();
     const days = Array.from({ length: 7 }, (_, i) => addDays(weekStartId(today), i));
     const lastSeven = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
-    const [weekFood, plans] = await Promise.all([loadDays(days), Promise.all(lastSeven.map(day => lifeDb.get('dailyPlans', day))), loadTargets(), loadEntries(), loadHabits(), loadLogs(), loadJournal(), loadGame(today)]);
+    const weekToDate = days.filter(day => day <= today);
+    const [weekFood, plans, weekPlans, taskLogs] = await Promise.all([loadDays(days), Promise.all(lastSeven.map(day => lifeDb.get('dailyPlans', day))), Promise.all(weekToDate.map(day => lifeDb.get('dailyPlans', day))), Promise.all(weekToDate.map(day => lifeDb.byIndex('taskLogs', 'day', day))), loadTargets(), loadEntries(), loadHabits(), loadLogs(), loadJournal(), loadGame(today)]);
     if (!isCurrent()) return;
     const rows = currentGame().rows ?? [];
     const history = lastSeven.map(day => {
@@ -111,11 +112,28 @@ export async function renderProgress(isCurrent) {
     });
     const progress = computeProgress();
     const weekly = reviewCard(today, weekFood, progress);
+    const workouts = progress.currentWeek?.sessions ?? 0;
+    const habitCount = [...habitsState.done.values()].reduce((count, logged) =>
+        count + weekToDate.filter(day => logged.has(day)).length, 0);
+    const priorityCount = weekPlans.reduce((count, plan, index) => {
+        if (!plan) return count;
+        const completed = new Set(taskLogs[index].map(log => log.taskId));
+        return count + plan.taskIds.filter(id => completed.has(id)).length;
+    }, 0);
+    const totals = [
+        ['Workouts', workouts, '#/gym'],
+        ['Habits completed', habitCount, '#/habits'],
+        ['Priorities completed', priorityCount, '#/plan'],
+    ];
     $('#progress-content').replaceChildren(
+        el('h2', { class: 'dash-subhead', text: 'This week' }),
+        el('div', { class: 'progress-totals' }, totals.map(([label, value, href]) =>
+            el('a', { href }, [el('strong', { text: String(value) }), el('span', { text: label })]))),
+        el('p', { class: 'hint', text: 'Monday to today · Priorities count saved daily selections.' }),
+        weekly,
         el('h2', { class: 'dash-subhead', text: 'Last seven days' }),
         el('p', { class: 'hint', text: 'Daily XP' }),
         el('ol', { class: 'dash-history' }, history),
-        weekly,
         el('a', { class: 'dash-row', href: '#/gym/records' }, [icon('trophy'), 'Training records', icon('chevron')]),
         ...[gameCard()].filter(Boolean),
         feedbackPanel(today, plans),

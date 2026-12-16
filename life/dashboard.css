@@ -325,3 +325,10 @@ body.resting-room #app { padding-bottom: calc(var(--dock-space, 68px) + 100px); 
 @media (prefers-reduced-motion: reduce) {
     .dash-primary:active, .dash-add:active { transform: none; }
 }
+
+.progress-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--border); }
+.progress-totals a { display: grid; gap: 4px; padding: 14px 8px; color: var(--text-primary); text-decoration: none; overflow-wrap: anywhere; }
+.progress-totals a + a { border-left: 1px solid var(--border); }
+.progress-totals strong { font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.progress-totals span { font-size: .8rem; color: var(--text-secondary); }
+#day-detail-body h3 { font-size: 1rem; margin: 18px 0 8px; }

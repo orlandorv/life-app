@@ -139,7 +139,7 @@ function metricDetail(metric) {
     detail(metric.label, [
         el('p', { class: 'hint', text: metric.key === 'workouts' ? `${metric.done} sessions this week · Target ${metric.total}` : `${metric.done} of ${metric.total} complete today` }),
         ...names.map(([name, done]) => el('div', { class: 'dash-row' }, [icon(done ? 'check' : 'circle'), name])),
-        metric.key === 'priorities' ? btn('Change priority', pickPriority) : link('Open ' + (metric.key === 'habits' ? 'Habits' : 'Gym'), metric.key === 'habits' ? '#/habits' : '#/gym', 'dash-text'),
+        metric.key === 'priorities' ? btn('Change priority', () => pickPriority()) : link('Open ' + (metric.key === 'habits' ? 'Habits' : 'Gym'), metric.key === 'habits' ? '#/habits' : '#/gym', 'dash-text'),
     ]);
 }
 
@@ -207,12 +207,24 @@ function savePin(choice, replaceId) {
 
 function choose(c) {
     if (c.kind === 'task' && !ctx.plan.taskIds.includes(c.id) && ctx.plan.taskIds.length === 3) {
-        detail('Replace a priority', ctx.plan.taskIds.map(id => btn(tasks.tasks.find(t => t.id === id)?.title || 'Completed task', () => savePin(c, id), 'dash-row')));
+        pickPriority(c);
     } else savePin(c);
 }
 
-function pickPriority() {
+function pickPriority(selected = null) {
+    const needsReplacement = selected?.kind === 'task' && !ctx.plan.taskIds.includes(selected.id) && ctx.plan.taskIds.length === 3;
+    const current = ctx.plan.taskIds.map(id => {
+        const title = tasks.tasks.find(t => t.id === id)?.title || 'Completed task';
+        const status = ctx.completed.has(id) ? 'Completed' : 'Open';
+        if (needsReplacement) return btn('Replace ' + title, () => savePin(selected, id), 'dash-row');
+        return el('div', { class: 'dash-row' }, [icon(ctx.completed.has(id) ? 'check' : 'circle'), el('span', {}, [
+            el('strong', { text: title }), el('small', { text: status }),
+        ])]);
+    });
     detail('Change priority', [
+        el('h3', { text: needsReplacement ? 'Replace a priority with ' + selected.title : 'Your priorities today' }),
+        ...(current.length ? current : [el('p', { class: 'hint', text: 'No priorities selected yet.' })]),
+        el('h3', { text: 'Choose what’s next' }),
         ...ctx.choices.map(c => btn(c.title, () => choose(c), 'dash-row')),
         ...(ctx.plan.pin ? [btn('Use automatic suggestion', () => savePin(null))] : []),
         link('Add a task', '#/tasks/add', 'dash-text'),
@@ -284,7 +296,7 @@ function paintToday() {
     const hero = el('section', { class: 'dash-hero' }, [
         el('div', { class: 'dash-kicker' }, [icon(next?.kind === 'active' ? 'gym' : 'target', { size: 16 }), 'Up next']),
         el('h2', { text: title }), el('p', { text: reason }),
-        el('div', { class: 'dash-hero-actions' }, [primary, choices.length ? btn('Change priority', pickPriority, 'dash-change') : null]),
+        el('div', { class: 'dash-hero-actions' }, [primary, choices.length ? btn('Change priority', () => pickPriority(), 'dash-change') : null]),
     ]);
     const strips = metrics.map(m => el('button', { class: 'dash-metric', type: 'button', onclick: () => metricDetail(m), dataset: { focus: m.key },
         'aria-label': `${m.label}: ${m.done} of ${m.total}, ${m.key === 'workouts' ? 'this week' : 'today'}. View details` }, [
