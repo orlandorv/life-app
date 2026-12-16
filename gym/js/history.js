@@ -2,7 +2,8 @@ import { database } from './db.js';
 import { icon } from '../../life/icons.js';
 import { state, loadWorkouts, findExercise } from './store.js';
 import { $, el, clear, openModal, closeModal, confirmSheet, toast } from '../../life/dom.js';
-import { formatWeight, formatDuration } from './units.js';
+import { formatWeight, formatDuration, getUnit, toDisplay, fromDisplay } from './units.js';
+import { openPicker } from './picker.js';
 import { computeRecords } from './records.js';
 import { renderVolume } from './volume.js';
 import { renderCheckin } from './checkin.js';
@@ -162,6 +163,10 @@ function openDetail(workoutId) {
             }),
         );
     }
+    actions.append(el('button', {
+        class: 'btn btn-outline btn-block', type: 'button', text: 'Edit workout',
+        onclick: () => editWorkout(workout),
+    }));
     actions.append(
         el('button', {
             class: 'btn btn-danger btn-block',
@@ -172,6 +177,101 @@ function openDetail(workoutId) {
     );
 
     openModal('workout-detail-modal');
+}
+
+function editWorkout(workout) {
+    const draft = structuredClone(workout);
+    const body = $('#workout-detail-body');
+    const actions = clear($('#workout-detail-actions'));
+    const unit = getUnit();
+    $('#workout-detail-title').textContent = 'Edit workout';
+
+    const name = el('input', { class: 'form-input', value: draft.name, required: true, 'aria-label': 'Workout name' });
+    const start = el('input', { class: 'form-input', type: 'datetime-local', required: true, 'aria-label': 'Start time' });
+    const end = el('input', { class: 'form-input', type: 'datetime-local', 'aria-label': 'Finish time' });
+    const localTime = iso => {
+        if (!iso) return '';
+        const value = new Date(iso);
+        if (!Number.isFinite(value.getTime())) return '';
+        return new Date(value.getTime() - value.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    };
+    start.value = localTime(draft.startedAt);
+    end.value = localTime(draft.finishedAt);
+    const entries = el('div', { class: 'stack' });
+    const field = (label, input) => el('label', { class: 'history-edit-field' }, [el('span', { text: label }), input]);
+
+    function paintEntries() {
+        clear(entries);
+        draft.entries.forEach((entry, index) => {
+            const sets = el('div', { class: 'stack' });
+            const drawSets = () => {
+                clear(sets);
+                entry.sets.forEach((set, setIndex) => {
+                    const weight = el('input', { class: 'form-input', type: 'number', min: 0, step: 'any', value: toDisplay(set.weightKg ?? 0, unit), 'aria-label': `Set ${setIndex + 1} weight in ${unit}` });
+                    const reps = el('input', { class: 'form-input', type: 'number', min: 1, max: 999, step: 1, value: set.reps ?? 1, 'aria-label': `Set ${setIndex + 1} reps` });
+                    const rir = el('input', { class: 'form-input', type: 'number', min: 0, max: 10, step: 1, value: set.rir ?? 0, 'aria-label': `Set ${setIndex + 1} reps in reserve` });
+                    weight.addEventListener('change', () => { set.weightKg = fromDisplay(Number(weight.value), unit); });
+                    reps.addEventListener('change', () => { set.reps = Number(reps.value); });
+                    rir.addEventListener('change', () => { set.rir = Number(rir.value); });
+                    sets.append(el('div', { class: 'history-edit-set' }, [
+                        field(`Set ${setIndex + 1} · ${unit}`, weight), field('Reps', reps), field('RIR', rir),
+                        el('button', { class: 'btn btn-outline', type: 'button', text: 'Remove', 'aria-label': `Remove set ${setIndex + 1} from ${entry.exerciseName}`, onclick: () => { entry.sets.splice(setIndex, 1); drawSets(); } }),
+                    ]));
+                });
+            };
+            drawSets();
+            const note = el('textarea', { class: 'form-input', rows: 2, value: entry.note ?? '', 'aria-label': entry.exerciseName + ' note' });
+            note.addEventListener('input', () => { entry.note = note.value; });
+            entries.append(el('section', { class: 'history-edit-exercise' }, [
+                el('h3', { text: entry.exerciseName }), sets,
+                el('button', { class: 'btn btn-outline', type: 'button', text: 'Add set', onclick: () => {
+                    entry.sets.push({ weightKg: 0, reps: 1, rir: 0, done: true });
+                    drawSets();
+                } }),
+                field('Note', note),
+                el('button', { class: 'link-btn', type: 'button', text: 'Remove exercise', onclick: () => { draft.entries.splice(index, 1); paintEntries(); } }),
+            ]));
+        });
+    }
+    paintEntries();
+    clear(body).append(field('Workout name', name), field('Started', start), field('Finished', end), entries,
+        el('button', { class: 'btn btn-outline', type: 'button', text: 'Add exercise', onclick: () => openPicker({
+            title: 'Add exercise to workout',
+            onSelect: id => {
+                const exercise = findExercise(id);
+                if (!exercise) return;
+                draft.entries.push({ exerciseId: id, exerciseName: exercise.name, muscleGroup: exercise.muscleGroup, sets: [{ weightKg: 0, reps: 1, rir: 0, done: true }] });
+                paintEntries();
+                return true;
+            },
+        }) }));
+    actions.append(
+        el('button', { class: 'btn btn-outline', type: 'button', text: 'Cancel', onclick: () => openDetail(workout.id) }),
+        el('button', { class: 'btn btn-primary', type: 'button', text: 'Save changes', onclick: async event => {
+            const save = event.currentTarget;
+            if (!name.value.trim() || !start.value || !start.checkValidity() || (end.value && (!end.checkValidity() || new Date(end.value) < new Date(start.value)))) {
+                toast('Check the workout name and times'); return;
+            }
+            const inputs = [...body.querySelectorAll('input[type=number]')];
+            if (inputs.some(input => !input.value || !input.checkValidity())) { toast('Check the set values'); return; }
+            save.disabled = true;
+            try {
+                draft.name = name.value.trim();
+                if (start.value !== localTime(workout.startedAt)) draft.startedAt = new Date(start.value).toISOString();
+                if (end.value !== localTime(workout.finishedAt)) draft.finishedAt = end.value ? new Date(end.value).toISOString() : null;
+                draft.date = start.value.slice(0, 10);
+                await database.saveWorkout(draft);
+                await loadWorkouts();
+                renderHistory();
+                onChanged?.();
+                toast('Workout updated');
+                openDetail(workout.id);
+            } catch (error) {
+                console.error(error);
+                toast('Couldn’t save the workout');
+            } finally { save.disabled = false; }
+        } }),
+    );
 }
 
 async function deleteWorkout(workout) {

@@ -1556,11 +1556,19 @@ function updateBanner() {
 function activeView() {
     const body = el('div', {});
     bannerSub = el('div', { class: 'workout-sub', text: summaryText() });
+    const name = el('input', { class: 'workout-title workout-name-input', value: session.name, 'aria-label': 'Workout name' });
+    name.addEventListener('change', () => {
+        const next = name.value.trim();
+        if (!next) { name.value = session.name; toast('Enter a workout name'); return; }
+        session.name = next;
+        name.value = next;
+        persist();
+    });
 
     body.append(
         el('div', { class: 'workout-banner' }, [
             el('div', {}, [
-                el('div', { class: 'workout-title', text: session.name }),
+                name,
                 bannerSub,
             ]),
         ]),

@@ -3076,3 +3076,11 @@ button.badge-tile:active {
     height: 22px;
     accent-color: var(--primary);
 }
+
+/* Finished-workout editor. */
+.workout-name-input { display: block; width: 100%; min-width: 0; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: inherit; font: inherit; font-size: max(1rem, 20px); font-weight: 700; padding: 4px 0; }
+.history-edit-field { display: grid; gap: 4px; margin-bottom: 12px; font-size: 14px; font-weight: 600; min-width: 0; }
+.history-edit-exercise { display: grid; gap: 12px; padding: 16px 0; border-top: 1px solid var(--border); }
+.history-edit-exercise h3 { font-size: 18px; }
+.history-edit-set { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.history-edit-set .btn { grid-column: 1 / -1; justify-self: start; }

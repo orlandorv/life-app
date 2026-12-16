@@ -268,6 +268,10 @@ Opened from the ⚙️ on the Life home. One `life-backup` file wraps the Gym ex
 
 **Weight unit:** Body follows Gym's global kg/lb setting (`getUnit()` in `gym/js/units.js`, loaded while Gym boots). `life/life.js` starts `bootGym()` before the first route and Body's `enter` waits on it, so loading straight onto `#/body` can't read the unit too early. Weight is stored in kg and converted only at the display/input edge, same as Gym.
 
+### Editing workouts
+
+Finished workouts open an editor from History. It edits the name, local start and finish times, exercise notes and set weights, reps and RIR. Sets and exercises can be added or removed; changes stay in a draft until Save. Keep unchanged timestamp precision and existing entry metadata. Reload workouts after saving so records and other derived views update. The active workout name can be edited inline and is saved with the session.
+
 ### Gym section internals
 
 Everything below lives in `gym/js/`.

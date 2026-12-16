@@ -202,6 +202,26 @@ try {
         await page.locator('#'+id+'-section .life-back').click();
         await visible(page.locator('#library-content'));
     }
+    await page.evaluate(async () => {
+        const { database } = await import('./gym/js/db.js');
+        const { loadWorkouts } = await import('./gym/js/store.js');
+        await database.saveWorkout({ id: 'history-edit-fixture', name: 'Old workout', status: 'completed',
+            date: '2026-12-14', startedAt: '2026-12-14T12:00:00Z', finishedAt: '2026-12-14T13:00:00Z',
+            entries: [{ exerciseId: 'barbell-bench-press', exerciseName: 'Bench press', sets: [{ weightKg: 50, reps: 5, rir: 2, done: true }] }] });
+        await loadWorkouts();
+    });
+    await page.goto(url + '#/gym');
+    await page.locator('#gym-section [data-tab="history"]').click();
+    await page.getByRole('button', { name: /Old workout/ }).click();
+    await button('Edit workout').click();
+    await page.locator('#workout-detail-modal').getByLabel('Workout name', { exact: true }).fill('Updated workout');
+    await page.getByLabel(/Set 1 weight in/).fill('60');
+    await button('Save changes').click();
+    await visible(page.getByRole('heading', { name: 'Updated workout' }));
+    const historyEdit = await page.evaluate(async () => (await (await import('./gym/js/db.js')).database.getWorkoutById('history-edit-fixture')));
+    assert.equal(historyEdit.name, 'Updated workout');
+    assert.equal(historyEdit.entries[0].sets[0].weightKg, 60);
+    await page.goBack();
     await page.goto(url + '#/wardrobe/outfits');
     await page.waitForURL('**/#/library');
     await page.locator('#workout-accessory').click();
