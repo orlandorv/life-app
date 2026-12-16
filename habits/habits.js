@@ -339,7 +339,7 @@ function weekCell(habit, cell, index) {
 
 // --- Add / edit sheet ---------------------------------------------------------
 
-function openHabitModal(habit = null) {
+export function openHabitModal(habit = null) {
     $('#habit-modal-title').textContent = habit ? (isRoutine(habit) ? 'Edit routine' : 'Edit habit') : 'New habit';
     clear($('#habit-body')).append(habitForm(habit));
     openModal('habit-modal');

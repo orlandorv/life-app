@@ -1,5 +1,7 @@
-import { $, el, openModal, closeModal, toast } from './dom.js';
+import { $, el, openModal, closeModal, onModalClosed, toast } from './dom.js';
 import { icon } from './icons.js';
+import { openTaskModal } from '../tasks/tasks.js';
+import { openHabitModal } from '../habits/habits.js';
 import { lifeDb } from './db.js';
 import { localDayId, addDays, dayLabel } from './dates.js';
 import { dailyHabits, dayChoices, dayMetrics, tasksForPlanDay, pinChoice, priorityPlan } from './day-plan.js';
@@ -41,6 +43,11 @@ let lastMinute;
 export function initHome(waitForGym, waitForWeek) {
     gymReady = waitForGym;
     weekReady = waitForWeek;
+    for (const id of ['task-modal', 'habit-modal']) {
+        onModalClosed(id, () => {
+            if (page === 'today' || page === 'plan') showPage(page);
+        });
+    }
     $('#library-content').append(...library.map(([group, sections]) => el('section', {}, [
         heading(group), el('div', { class: 'dash-list' }, sections.map(([id, name, glyph]) =>
             el('a', { class: 'dash-row', href: '#/' + id }, [icon(glyph), el('strong', { text: name }), icon('chevron', { size: 17 })]))),
@@ -218,13 +225,37 @@ function actionLabel(c) {
     return workoutLabel(c);
 }
 
-function choiceRow(c) {
-    const node = el('button', { class: 'dash-row', type: 'button', dataset: { focus: c.kind + c.id }, onclick: () => act(c) }, [
-        icon(c.kind === 'task' ? 'calendar' : c.kind === 'habit' ? 'habits' : 'gym'),
-        el('span', {}, [el('strong', { text: c.title }), el('small', { text: c.reason })]), icon(actionLabel(c) === 'Mark done' ? 'circle' : 'chevron', { size: 17 }),
-    ]);
-    node.setAttribute('aria-label', c.title + ' · ' + actionLabel(c));
-    return node;
+function openChoice(c) {
+    if (c.kind === 'task') {
+        const task = tasks.tasks.find(t => t.id === c.id);
+        if (task) openTaskModal(task);
+    } else if (isRoutine(c.record)) {
+        openRoutine(c.record, ctx.day, { onChange: () => showPage(page) });
+    } else openHabitModal(c.record);
+}
+
+function choiceRow(c, { complete = true, pin = false } = {}) {
+    const body = btn('', () => openChoice(c), 'dash-row dash-item-body');
+    body.dataset.focus = 'open-' + c.kind + c.id;
+    body.setAttribute('aria-label', 'Open ' + c.title);
+    body.append(el('span', {}, [
+        el('strong', { text: c.title }), el('small', { text: c.reason }),
+    ]), icon('chevron', { size: 16 }));
+    const controls = [body];
+    if (complete && !c.done && !(c.kind === 'habit' && isRoutine(c.record))) {
+        const tick = btn('', () => act(c), 'dash-tick');
+        tick.setAttribute('aria-label', 'Mark ' + c.title + ' done');
+        tick.dataset.focus = c.kind + c.id;
+        tick.append(icon('circle', { size: 24 }));
+        controls.unshift(tick);
+    } else controls.unshift(el('span', { class: 'dash-item-icon', 'aria-hidden': 'true' }, [icon(c.done ? 'check' : c.kind === 'habit' ? 'habits' : 'calendar')]));
+    if (pin && !c.done) {
+        const button = btn(same(ctx.plan.pin, c) ? 'Pinned' : 'Pin', () => choose(c));
+        button.dataset.focus = 'pin-' + c.id;
+        button.setAttribute('aria-label', 'Pin ' + c.title);
+        controls.push(button);
+    }
+    return el('div', { class: 'dash-item' }, controls);
 }
 
 function paintToday() {
@@ -266,7 +297,7 @@ function paintToday() {
     const slot = $('#life-today');
     slot.replaceChildren(...[
         el('div', { class: 'dash-metrics' }, strips), hero, undoRow(),
-        remaining.length ? el('section', {}, [heading('Later today'), el('div', { class: 'dash-list' }, remaining.slice(0, 3).map(choiceRow)), remaining.length > 3 ? link('View full plan', '#/plan', 'dash-text') : null]) : null,
+        remaining.length ? el('section', {}, [heading('Still to do'), el('div', { class: 'dash-list' }, remaining.slice(0, 3).map(c => choiceRow(c))), remaining.length > 3 ? link('View full plan', '#/plan', 'dash-text') : null]) : null,
         heading('Quick actions'), el('div', { class: 'dash-shortcuts' }, shortcuts.map(([glyph, label, href]) =>
             el('a', { href }, [icon(glyph), el('strong', { text: label })]))),
         overdue ? link(`Review overdue (${overdue})`, '#/tasks', 'dash-text') : null,
@@ -280,23 +311,32 @@ function paintPlan() {
         b.dataset.focus = 'period-' + name;
         b.setAttribute('aria-pressed', String(name === period)); return b;
     }));
-    const days = [period === 'Tomorrow' ? addDays(ctx.day, 1) : ctx.day];
-    const sections = days.map(day => {
-        const today = day === ctx.day;
-        const rows = tasksForPlanDay(tasks.tasks, day, ctx.day, ctx.plan.taskIds).map(t => {
-            const done = today && ctx.completed.has(t.id) || t.done;
-            const reason = t.date < ctx.day ? 'Overdue · ' + dayLabel(t.date, ctx.day) : t.time || 'All day';
-            return { kind: 'task', id: t.id, title: t.title, record: t, reason: done ? 'Complete' : reason, done };
-        });
-        return el('section', {}, [heading(dayLabel(day, ctx.day)), rows.length ? el('div', { class: 'dash-list' }, rows.map(c => {
-            if (!today || c.done) return el('div', { class: 'dash-row' }, [icon(c.done ? 'check' : 'calendar'), el('span', {}, [el('strong', { text: c.title }), el('small', { text: c.reason })])]);
-            const pin = btn(same(ctx.plan.pin, c) ? 'Pinned' : 'Pin', () => choose(c));
-            pin.dataset.focus = 'pin-' + c.id;
-            pin.setAttribute('aria-label', 'Pin ' + c.title);
-            return el('div', { class: 'dash-plan-row' }, [choiceRow(c), pin]);
-        })) : el('p', { class: 'hint', text: 'No tasks scheduled.' }),
-        link('Add task', '#/tasks/add:' + day, 'dash-text'),
-        link('View all tasks', '#/tasks', 'dash-text')]);
+    const day = period === 'Tomorrow' ? addDays(ctx.day, 1) : ctx.day;
+    const today = day === ctx.day;
+    const rows = tasksForPlanDay(tasks.tasks, day, ctx.day, ctx.plan.taskIds).map(t => {
+        const done = (today && ctx.completed.has(t.id)) || t.done;
+        const reason = t.date < ctx.day ? 'Due ' + dayLabel(t.date, ctx.day) : t.time || 'All day';
+        return { kind: 'task', id: t.id, title: t.title, record: t, reason, done };
     });
-    $('#plan-content').replaceChildren(controls, ...[undoRow(), ...sections].filter(Boolean));
+    const groups = [
+        ['Overdue priorities', rows.filter(c => !c.done && c.record.date < day)],
+        ['All day', rows.filter(c => !c.done && c.record.date === day && !c.record.time)],
+        ['Schedule', rows.filter(c => !c.done && c.record.date === day && c.record.time)],
+        ['Completed', rows.filter(c => c.done)],
+    ];
+    const [year, month, date] = day.split('-').map(Number);
+    const label = new Date(year, month - 1, date).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+    const sections = groups.filter(([, items]) => items.length).map(([name, items]) =>
+        el('section', {}, [heading(name), el('div', { class: 'dash-list' },
+            items.map(c => choiceRow(c, { complete: today, pin: today })))])
+    );
+    $('#plan-content').replaceChildren(controls,
+        el('h2', { class: 'dash-plan-date', text: label }),
+        el('div', { class: 'dash-plan-actions' }, [
+            link('Add task', '#/tasks/add:' + day, 'btn btn-primary'),
+            link('All tasks', '#/tasks', 'dash-text'),
+        ]),
+        ...[undoRow(), ...sections].filter(Boolean),
+        ...(rows.length ? [] : [el('p', { class: 'hint', text: 'No tasks scheduled. Add one to plan this day.' })]),
+    );
 }

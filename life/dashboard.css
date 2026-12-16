@@ -235,6 +235,16 @@ button.dash-row { cursor: pointer; }
 .dash-row small, .dash-history span { color: var(--text-secondary); font-size: .8rem; }
 .dash-plan-row { gap: 0; }
 .dash-plan-row > .dash-text { padding-inline: 12px; }
+.dash-item { display: flex; align-items: center; min-width: 0; gap: 0; }
+.dash-item + .dash-item { border-top: 1px solid var(--border); }
+.dash-item-body { flex: 1; min-width: 0; width: auto; padding-inline: 8px; }
+.dash-item-body > span { min-width: 0; flex: 1; }
+.dash-item > .dash-text { padding-inline: 12px; }
+.dash-tick, .dash-item-icon { display: grid; place-items: center; flex: 0 0 44px; min-height: 44px; background: none; border: 0; color: var(--primary); }
+.dash-tick { cursor: pointer; border-radius: var(--radius-pill); }
+.dash-tick:active { background: var(--bg-secondary); }
+.dash-plan-date { font-size: 1.25rem; font-weight: 750; margin-bottom: 16px; }
+.dash-plan-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; }
 .dash-period { margin-bottom: 20px; }
 .dash-period button { flex: 1; min-height: 44px; }
 .dash-undo { font-size: .875rem; color: var(--success); }

@@ -258,7 +258,7 @@ async function shareCalendarFile(task) {
 
 // --- Add / edit sheet ----------------------------------------------------------
 
-function openTaskModal(task = null, day = localDayId()) {
+export function openTaskModal(task = null, day = localDayId()) {
     $('#task-modal-title').textContent = task ? 'Edit task' : 'New task';
     clear($('#task-body')).append(taskForm(task, day));
     openModal('task-modal');

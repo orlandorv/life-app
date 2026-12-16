@@ -107,12 +107,17 @@ try {
     await button('Open checklist').click();
     await page.locator('#routine-body button').click();
     await page.locator('#routine-modal').waitFor({state: 'hidden'});
-    await button('Drink water · Mark done').click();
+    await button('Mark Drink water done').click();
     await visible(page.getByRole('button', { name: 'Habits: 2 of 2, today. View details' }));
     await button('Undo').click();
     await visible(page.getByRole('button', { name: 'Habits: 1 of 2, today. View details' }));
     await nav('plan');
     await visible(page.locator('#plan-content').getByText('Submit assignment', { exact: true }));
+    await button('Open Submit assignment').click();
+    await visible(page.getByRole('heading', { name: 'Edit task' }));
+    await page.goBack();
+    await page.locator('#task-modal').waitFor({ state: 'hidden' });
+    await visible(button('Mark Submit assignment done'));
     assert.equal(await page.locator('#plan-content').getByText('Drink water', { exact: true }).count(), 0);
     await button('Tomorrow').click();
     assert.equal(await page.locator('#plan-content a', { hasText: 'Add task' }).getAttribute('href'), '#/tasks/add:2026-12-16');
