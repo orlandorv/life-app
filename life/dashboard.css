@@ -201,17 +201,18 @@
 .dash-date, .dash-kicker { font-size: .73rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
 .dash-date { color: var(--text-secondary); }
 .dash-metrics, .dash-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.dash-metrics { border-block: 1px solid var(--border); padding-block: 13px; margin-bottom: 16px; }
+.dash-metrics { background: var(--bg-secondary); border-radius: var(--radius); padding: 14px 8px; margin-bottom: 16px; }
 .dash-metric { background: none; border: 0; color: var(--text-primary); font: inherit; text-align: left; padding-inline: clamp(7px, 3vw, 20px); cursor: pointer; min-width: 0; }
-.dash-metric:first-child { padding-left: 0; }
+.dash-metric:first-child { padding-left: 8px; }
 .dash-metric + .dash-metric { border-left: 1px solid var(--border); }
 .dash-metric-label { font-size: .79rem; font-weight: 650; color: var(--text-secondary); }
+.dash-metric:focus-visible, .progress-totals a:focus-visible { outline-offset: -3px; border-radius: var(--radius-sm); }
 .dash-number { display: block; font-size: clamp(2.35rem, 9vw, 3.25rem); line-height: 1.15; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.05em; }
 .dash-number small { font-size: .56em; letter-spacing: -.02em; font-weight: 570; color: var(--text-secondary); }
 .dash-timeframe { font-size: .73rem; color: var(--text-secondary); }
-.dash-meter { display: block; height: 3px; border-radius: 3px; overflow: hidden; background: var(--border); margin-top: 6px; }
-.dash-meter i { display: block; height: 100%; background: var(--nutrition); }
-.dash-hero { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-sm); padding: var(--space-5); background: var(--dash-panel); color: var(--dash-panel-text); }
+.dash-meter { display: block; height: 4px; border-radius: 4px; overflow: hidden; background: var(--border); margin-top: 8px; }
+.dash-meter i { display: block; height: 100%; background: var(--dash-progress); }
+.dash-hero { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius); padding: var(--space-5); background: var(--dash-panel); color: var(--dash-panel-text); }
 .dash-kicker { color: var(--dash-action); gap: 6px; }
 .dash-hero h2 { font-size: clamp(1.8rem, 6.2vw, 2.8rem); margin: 18px 0 4px; line-height: 1.04; letter-spacing: -.05em; font-weight: 800; overflow-wrap: anywhere; }
 .dash-hero p { color: var(--dash-muted); font-size: .92rem; }
@@ -220,7 +221,7 @@
 .dash-primary { background: var(--dash-action); color: var(--dash-button-ink); border-radius: var(--radius-pill); padding: 12px 20px; }
 .dash-change, .dash-text { background: transparent; color: var(--primary); font-size: .88rem; }
 .dash-change { color: var(--dash-panel-text); text-decoration: underline; text-underline-offset: 4px; }
-.dash-subhead { font-weight: 750; letter-spacing: -.035em; font-size: 1.22rem; margin: 24px 0 10px; }
+.dash-subhead { font-weight: 750; letter-spacing: -.035em; font-size: 1.22rem; margin: 30px 0 12px; }
 .dash-list, .dash-shortcuts { overflow: hidden; border-block: 1px solid var(--border); background: var(--bg-raised); }
 .dash-shortcuts { gap: 0; }
 .dash-shortcuts a { display: grid; align-content: start; justify-items: start; gap: 12px; padding: 16px 12px; text-decoration: none; color: var(--text-primary); line-height: 1.18; font-size: .85rem; overflow-wrap: anywhere; }
@@ -320,13 +321,14 @@ body.resting-room #app { padding-bottom: calc(var(--dock-space, 68px) + 100px); 
 .dash-row:active, .dash-shortcuts a:active { background: var(--bg-secondary); }
 @media (hover: hover) {
     .dash-row:hover, .dash-shortcuts a:hover { background: var(--bg-secondary); }
+    .dash-metric:hover, .progress-totals a:hover { background: color-mix(in srgb, var(--dash-progress) 10%, transparent); }
     .dash-primary:hover { opacity: .9; }
 }
 @media (prefers-reduced-motion: reduce) {
     .dash-primary:active, .dash-add:active { transform: none; }
 }
 
-.progress-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--border); }
+.progress-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--bg-secondary); border-radius: var(--radius); }
 .progress-totals a { display: grid; gap: 4px; padding: 14px 8px; color: var(--text-primary); text-decoration: none; overflow-wrap: anywhere; }
 .progress-totals a + a { border-left: 1px solid var(--border); }
 .progress-totals strong { font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
