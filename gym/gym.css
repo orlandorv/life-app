@@ -2043,14 +2043,13 @@ body.resting-room #app {
 .toast.visible {
     opacity: 1;
     transform: translate(-50%, 0);
-    pointer-events: auto;
 }
 
 .toast-icon { display: grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; color: var(--toast-text); background: var(--bg-secondary); }
 .toast[data-tone="success"] .toast-icon { color: var(--toast-success); }
 .toast[data-tone="error"] .toast-icon { color: var(--toast-error); }
 .toast-message { min-width: 0; }
-.toast-action { border: 0; background: transparent; color: var(--toast-success); font: inherit; font-weight: 750; min-height: 44px; padding: 0 8px; cursor: pointer; }
+.toast-action { border: 0; background: transparent; color: var(--toast-success); font: inherit; font-weight: 750; min-height: 44px; padding: 0 8px; cursor: pointer; pointer-events: auto; }
 
 /* A toast fired while a modal is open (e.g. picking exercises from a
    full-screen sheet) would otherwise sit at its usual spot near the bottom

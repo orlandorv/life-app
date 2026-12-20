@@ -255,6 +255,31 @@ class LifeDatabase {
         });
     }
 
+    /** Remove a logged batch only if every row is unchanged. */
+    removeUnchanged(storeName, rows) {
+        let removed = false;
+        return this._run(storeName, 'readwrite', tx => {
+            const store = tx.objectStore(storeName);
+            let pending = rows.length;
+            let matches = true;
+            if (!pending) return;
+            for (const row of rows) {
+                const request = store.get(row.id);
+                request.onsuccess = () => {
+                    if (JSON.stringify(request.result) !== JSON.stringify(row)) matches = false;
+                    pending--;
+                    if (pending === 0 && matches) {
+                        for (const item of rows) store.delete(item.id);
+                        removed = true;
+                    }
+                };
+            }
+        }).then(() => {
+            if (removed) announce([storeName]);
+            return removed;
+        });
+    }
+
     count(storeName) {
         return this._request(this.db.transaction(storeName, 'readonly').objectStore(storeName).count());
     }

@@ -73,13 +73,13 @@ export async function deleteSavedMeal(id) {
 }
 
 /** Logs every food of a saved meal into `meal` on `day`, and notes that it was used. */
-export async function logSavedMeal(saved, meal, day = state.day) {
+export async function logSavedMeal(saved, meal, day = state.day, { returnEntries = false } = {}) {
     const rows = entriesFromMeal(saved, { day, meal, newId: uid });
     const used = { ...saved, lastUsedAt: new Date().toISOString() };
     // One transaction: a meal is logged whole or not at all.
     await lifeDb.putAll([...rows.map((row) => ['nutritionEntries', row]), ['savedMeals', used]]);
     state.savedMeals = sortMeals(state.savedMeals.map((m) => (m.id === saved.id ? used : m)));
-    return rows.length;
+    return returnEntries ? rows : rows.length;
 }
 
 export async function loadTargets() {

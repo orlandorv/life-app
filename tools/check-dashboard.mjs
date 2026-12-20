@@ -193,6 +193,23 @@ try {
     await page.getByRole('button', { name: /Usual oats.*150/ }).click();
     await page.locator('#food-modal').waitFor({ state: 'hidden' });
     assert.equal(await page.evaluate(async () => (await (await import('./life/db.js')).lifeDb.getAll('nutritionEntries'))[0].meal), 'breakfast');
+    await visible(page.getByText('Usual oats added to Breakfast', { exact: true }));
+    await page.locator('#toast').getByRole('button', { name: 'Undo' }).click();
+    await visible(page.getByText('Usual oats removed from Breakfast', { exact: true }));
+    assert.equal(await page.evaluate(async () => (await (await import('./life/db.js')).lifeDb.getAll('nutritionEntries')).length), 0);
+    await nav('today');
+    await page.getByRole('link', { name: 'Log food' }).click();
+    await button('Breakfast').click();
+    await page.getByRole('button', { name: /Usual oats.*150/ }).click();
+    await page.locator('#food-modal').waitFor({ state: 'hidden' });
+    await page.evaluate(async () => {
+        const { lifeDb } = await import('./life/db.js');
+        const [entry] = await lifeDb.getAll('nutritionEntries');
+        await lifeDb.put('nutritionEntries', { ...entry, name: 'Edited oats' });
+    });
+    await page.locator('#toast').getByRole('button', { name: 'Undo' }).click();
+    await visible(page.getByText('Couldn’t undo because the food was changed or removed.', { exact: true }));
+    assert.equal(await page.evaluate(async () => (await (await import('./life/db.js')).lifeDb.getAll('nutritionEntries'))[0].name), 'Edited oats');
 
     await nav('today');
     await page.getByRole('link', { name: 'Habits', exact: true }).click();

@@ -574,12 +574,31 @@ async function addSavedMeal(saved) {
 }
 
 async function logMeal(saved) {
-    const ok = await attempt(() => logSavedMeal(saved, sheet.meal));
+    const meal = sheet.meal;
+    const day = state.day;
+    let entries;
+    const ok = await attempt(async () => { entries = await logSavedMeal(saved, meal, day, { returnEntries: true }); });
     if (!ok) return;
     closeModal('food-modal');
     await refresh();
     sound.saved();
-    toast(`${saved.name} added to ${mealLabel(sheet.meal)}`, { type: 'success' });
+    toast(`${saved.name} added to ${mealLabel(meal)}`, { type: 'success', action: {
+        label: 'Undo',
+        run: async () => {
+            try {
+                const removed = await lifeDb.removeUnchanged('nutritionEntries', entries);
+                if (!removed) {
+                    toast('Couldn’t undo because the food was changed or removed.', { type: 'error' });
+                    return;
+                }
+                if (document.body.dataset.section === 'nutrition' && state.day === day) await refresh(day);
+                toast(`${saved.name} removed from ${mealLabel(meal)}`);
+            } catch (error) {
+                console.error(error);
+                toast('Couldn’t undo the meal. Try again in the diary.', { type: 'error' });
+            }
+        },
+    } });
 }
 
 async function removeSavedMeal(saved) {
@@ -817,7 +836,7 @@ async function logQuickly(food, portion) {
     closeModal('food-modal');
     await refresh();
     sound.saved();
-    toast(`Added ${food.name} to ${mealLabel(sheet.meal)}`);
+    toast(`${food.name} added to ${mealLabel(sheet.meal)}`, { type: 'success' });
 }
 
 // --- Scanning ------------------------------------------------------------------------------
@@ -942,7 +961,7 @@ function showPortion(food, entry = null) {
         closeModal('food-modal');
         await refresh();
         if (!entry) sound.saved();
-        toast(entry ? 'Entry updated' : `Added ${food.name} to ${mealLabel(sheet.meal)}`);
+        toast(entry ? 'Entry updated' : `${food.name} added to ${mealLabel(sheet.meal)}`, { type: 'success' });
     };
 
     drawAmount();
@@ -1052,7 +1071,7 @@ function showQuick(entry = null) {
         closeModal('food-modal');
         await refresh();
         if (!entry) sound.saved();
-        toast(entry ? 'Entry updated' : `Added to ${mealLabel(sheet.meal)}`);
+        toast(entry ? 'Entry updated' : `${values.name.trim() || 'Quick add'} added to ${mealLabel(sheet.meal)}`, { type: 'success' });
     };
 
     clear($('#food-body')).append(
