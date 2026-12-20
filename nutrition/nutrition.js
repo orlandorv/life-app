@@ -476,7 +476,7 @@ function mealPicker() {
 function showSearch() {
     setSheetHeader('Add food');
     const recent = el('div', { class: 'food-recents' });
-    const results = el('div', { class: 'food-results' });
+    const results = el('div', { class: 'food-results', 'aria-live': 'polite' });
 
     const input = el('input', {
         class: 'form-input food-search-input',
@@ -716,6 +716,7 @@ function scheduleRemoteSearch(results) {
     }
 
     sheet.remote = { state: 'loading', foods: [], message: '' };
+    if (results.isConnected) renderResults(results);
     sheet.timer = setTimeout(async () => {
         const controller = new AbortController();
         sheet.abort = controller;
@@ -742,6 +743,7 @@ function scheduleRemoteSearch(results) {
 }
 
 function renderResults(results) {
+    results.setAttribute('aria-busy', String(sheet.remote.state === 'loading'));
     const query = sheet.query.trim().toLowerCase();
     const store = storeById(sheet.store);
 

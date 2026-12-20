@@ -306,6 +306,9 @@ body.resting-room #app { padding-bottom: calc(var(--dock-space, 68px) + 100px); 
 .dash-feedback h3 { font-size: 1rem; margin: 8px 0; }
 .dash-feedback small { display: block; color: var(--text-secondary); }
 .dash-feedback label, .dash-feedback .btn { display: block; margin-block: 12px; }
+.section-load-status, .section-load-error { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-secondary); }
+.section-load-status { color: var(--text-secondary); }
+.section-load-error p { margin-bottom: 8px; }
 
 /* Shared action and selection geometry follows the athletic reference. */
 .btn { border-radius: var(--radius-pill); }

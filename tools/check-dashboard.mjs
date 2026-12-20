@@ -34,7 +34,7 @@ try {
     const errors = [];
     const accessibilityIssues = [];
     page.on('pageerror', e => errors.push(e.message));
-    page.on('console', msg => { if (msg.type() === 'error' && !msg.text().includes('Failed to load resource')) errors.push(msg.text()); });
+    page.on('console', msg => { if (msg.type() === 'error' && !msg.text().includes('Failed to load resource') && !msg.text().includes('TEST_SECTION_FAILURE')) errors.push(msg.text()); });
     page.setDefaultTimeout(6500);
     await page.clock.setFixedTime(new Date('2026-12-15T14:35:00Z'));
     const nav = async id => {
@@ -111,6 +111,27 @@ try {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await nav('plan');
     assert.equal(await page.evaluate(() => window.lifeTransitionCount), 1, 'reduced motion skips page fades');
+    await nav('today');
+    await page.evaluate(async () => {
+        const { lifeDb } = await import('./life/db.js');
+        const original = lifeDb.getAll.bind(lifeDb);
+        let fail = true;
+        lifeDb.getAll = async name => {
+            if (name === 'tasks' && fail) {
+                fail = false;
+                await new Promise(resolve => setTimeout(resolve, 350));
+                throw new Error('TEST_SECTION_FAILURE');
+            }
+            return original(name);
+        };
+    });
+    await nav('library');
+    await page.locator('#library-content a[href="#/tasks"]').click();
+    await visible(page.locator('#tasks-section .section-load-status'));
+    await visible(page.getByText('Couldn’t load this section. Please try again.', { exact: true }));
+    await page.locator('#tasks-section').getByRole('button', { name: 'Try again' }).click();
+    await page.locator('#tasks-section .section-load-error').waitFor({ state: 'hidden' });
+    await visible(page.locator('#tasks-body'));
     await nav('today');
     // Real input through the fresh-install action.
     await first.click();
@@ -190,6 +211,14 @@ try {
     await page.getByRole('link', { name: 'Log food' }).click();
     await button('Breakfast').click();
     await visible(page.getByText('My meals · Add to Breakfast', { exact: true }));
+    await context.setOffline(true);
+    await page.getByRole('searchbox', { name: 'Search foods' }).fill('apple');
+    await visible(page.getByText('You’re offline. Your saved foods still work.', { exact: true }));
+    await page.locator('.food-retry').click();
+    await visible(page.getByText('Searching…', { exact: true }));
+    await visible(page.getByText('You’re offline. Your saved foods still work.', { exact: true }));
+    await page.getByRole('searchbox', { name: 'Search foods' }).fill('');
+    await context.setOffline(false);
     await page.getByRole('button', { name: /Usual oats.*150/ }).click();
     await page.locator('#food-modal').waitFor({ state: 'hidden' });
     assert.equal(await page.evaluate(async () => (await (await import('./life/db.js')).lifeDb.getAll('nutritionEntries'))[0].meal), 'breakfast');

@@ -73,6 +73,59 @@ let pageTransition = null;
 
 const hrefFor = id => id === 'today' ? '#/' : '#/' + id;
 
+async function loadSection(section, action, version) {
+    const container = $('#' + section.id + '-section');
+    const main = container.querySelector('main');
+    main?.querySelectorAll('.section-load-error, .section-load-status').forEach(node => node.remove());
+    const current = () => version === routeVersion;
+    let notice = null;
+    const loading = setTimeout(() => {
+        if (!current() || !main) return;
+        notice = document.createElement('p');
+        notice.className = 'section-load-status';
+        notice.setAttribute('role', 'status');
+        notice.textContent = 'Loading…';
+        main.prepend(notice);
+    }, 200);
+    if (main) {
+        main.dataset.loadVersion = String(version);
+        main.setAttribute('aria-busy', 'true');
+    }
+    try {
+        await section.enter?.(action);
+        if (current()) notice?.remove();
+        return true;
+    } catch (error) {
+        console.error(error);
+        if (!current() || !main) return false;
+        notice?.remove();
+        notice = document.createElement('div');
+        notice.className = 'section-load-error';
+        notice.setAttribute('role', 'alert');
+        const message = document.createElement('p');
+        message.textContent = 'Couldn’t load this section. Please try again.';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn btn-outline btn-small';
+        retry.textContent = section.id === 'gym' ? 'Reload app' : 'Try again';
+        retry.addEventListener('click', () => {
+            notice.remove();
+            if (section.id === 'gym') window.location.reload();
+            else loadSection(section, action, version);
+        });
+        notice.append(message, retry);
+        main.prepend(notice);
+        return false;
+    } finally {
+        clearTimeout(loading);
+        if (main?.dataset.loadVersion === String(version)) {
+            main.removeAttribute('aria-busy');
+            delete main.dataset.loadVersion;
+        }
+        if (!current()) notice?.remove();
+    }
+}
+
 function updateWorkoutAccessory() {
     const workout = currentWorkout();
     const link = $('#workout-accessory');
@@ -124,8 +177,9 @@ async function route() {
     updateWorkoutAccessory();
     const homeReady = showPage(section ? null : id, action);
     try {
-        if (section) await section.enter?.(action);
-        else await homeReady;
+        if (section) {
+            if (!await loadSection(section, action, version)) return;
+        } else await homeReady;
     } catch (error) {
         if (version === routeVersion) showFatal(error);
         return;

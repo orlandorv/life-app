@@ -88,6 +88,12 @@ export async function showPage(id, action = null) {
     if (id === 'plan' && action === 'tomorrow') period = 'Tomorrow';
     const slot = $(id === 'today' ? '#life-today' : '#' + id + '-content');
     slot.setAttribute('aria-busy', 'true');
+    let loadingNotice = null;
+    const loadingTimer = setTimeout(() => {
+        if (token !== generation) return;
+        loadingNotice = el('p', { class: 'section-load-status', role: 'status', text: 'Loading…' });
+        slot.before(loadingNotice);
+    }, 200);
     const focus = document.activeElement;
     const focusKey = slot.contains(focus) ? focus.dataset.focus : null;
     const now = new Date();
@@ -120,8 +126,14 @@ export async function showPage(id, action = null) {
         }
     } catch (error) {
         console.error(error);
-        if (token === generation) slot.replaceChildren(el('p', { role: 'alert', text: 'Couldn’t load this view.' }), btn('Try again', () => showPage(id)));
+        if (token === generation) {
+            if (id === 'progress') $('#life-achievements').hidden = true;
+            slot.replaceChildren(el('p', { role: 'alert', text: 'Couldn’t load this view. Please try again.' }), btn('Try again', () => showPage(id), 'btn btn-outline'));
+        }
     } finally {
+        clearTimeout(loadingTimer);
+        loadingNotice?.remove();
+        if (id === 'progress' && token === generation && slot.querySelector('.dash-history')) $('#life-achievements').hidden = false;
         if (token === generation) slot.removeAttribute('aria-busy');
     }
 }

@@ -411,6 +411,10 @@ Every stock exercise has a demo: `DEMOS` maps its id to `[YouTube video id, chan
 
 ### Shared UI primitives (`dom.js`, `stepper.js`, `sfx.js`)
 
+Section navigation shows a delayed loading status when reading takes longer than 200 ms. A failed section load keeps existing content and displays a retry action that retains the original route action. Gym's boot failure offers reload because its initial database promise cannot be retried in place. Dashboard views show the same delayed status and a retry on failure. Online food search reports loading immediately, including retries, while local foods remain available.
+
+
+
 Sheets share a backdrop, raised surface and short entry and exit motion. A closing sheet immediately leaves the modal stack, becomes inert and ignores pointer input while its exit finishes. Reopening cancels its pending cleanup. Respect reduced motion and keep the existing modal stack, history and focus behaviour.
 
 
