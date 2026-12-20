@@ -69,6 +69,7 @@ function prepareTrainingWeek() {
 const scrollPositions = new Map();
 let activeId = null;
 let routeVersion = 0;
+let pageTransition = null;
 
 const hrefFor = id => id === 'today' ? '#/' : '#/' + id;
 
@@ -87,6 +88,8 @@ function updateWorkoutAccessory() {
 
 async function route() {
     const version = ++routeVersion;
+    pageTransition?.cancel();
+    pageTransition = null;
     let [id = '', action = null] = location.hash.replace(/^#\/?/, '').split('/');
     if (id === 'wardrobe') {
         id = 'library';
@@ -130,6 +133,16 @@ async function route() {
     if (version !== routeVersion) return;
     updateWorkoutAccessory();
     window.scrollTo(0, savedScroll);
+    if (previous && previous !== id && !document.querySelector('.modal.active')
+        && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const content = section ? $('#' + id + '-section main') : $('#dash-' + id);
+        if (content?.animate) {
+            pageTransition = content.animate([{ opacity: 0.86 }, { opacity: 1 }], {
+                duration: 180,
+                easing: 'ease-out',
+            });
+        }
+    }
     if (previous && previous !== id && !document.querySelector('.modal.active') && !document.activeElement?.matches('textarea,input')) {
         const title = section ? [...document.querySelectorAll('#' + id + '-section h1')].find(node => node.getClientRects().length) : $('#dash-' + id + ' h1');
         if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }

@@ -96,6 +96,22 @@ try {
     await page.locator('#quick-add-modal').waitFor({state: 'hidden'});
     await audit();
     await preview('fresh-install');
+    await page.evaluate(() => {
+        window.lifeTransitionCount = 0;
+        const original = Element.prototype.animate;
+        Element.prototype.animate = function (...args) {
+            if (this.id === 'dash-plan') window.lifeTransitionCount++;
+            return original.apply(this, args);
+        };
+    });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await nav('plan');
+    await page.waitForFunction(() => window.lifeTransitionCount === 1);
+    await nav('today');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await nav('plan');
+    assert.equal(await page.evaluate(() => window.lifeTransitionCount), 1, 'reduced motion skips page fades');
+    await nav('today');
     // Real input through the fresh-install action.
     await first.click();
     await page.getByPlaceholder('What needs doing').fill('Submit assignment');
