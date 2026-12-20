@@ -41,6 +41,11 @@
     --dash-action: #D7F57A;
     --dash-button-ink: #111111;
     --dash-progress: #326B43;
+    --toast-bg: #FFFFFF;
+    --toast-text: #171A16;
+    --toast-border: #C8D0C4;
+    --toast-success: #285C34;
+    --toast-error: #9B2620;
     --primary: var(--ink);
     /* Text on a --primary / --success / --danger fill. White in light mode;
        dark ink in dark mode, where the fills are lighter. */
@@ -124,6 +129,11 @@
         --ink: #F5F5F5;
         --dash-panel: #242424;
         --dash-progress: #8BCC98;
+        --toast-bg: #2A2E2A;
+        --toast-text: #F5F5F5;
+        --toast-border: #566056;
+        --toast-success: #B7EA8F;
+        --toast-error: #FFAEA7;
         --gym: #E58A62;
         --nutrition: #7DBF8C;
         --habits: #A794E6;

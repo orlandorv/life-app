@@ -61,7 +61,7 @@ export function soundBox() {
     const box = el('input', { type: 'checkbox' });
     box.checked = isSoundOn();
     box.addEventListener('change', async () => {
-        if (!(await setSoundOn(box.checked))) toast('Couldn’t save that');
+        if (!(await setSoundOn(box.checked))) toast('Couldn’t save that', { type: 'error' });
         if (box.checked) sound.goal();
     });
     return box;

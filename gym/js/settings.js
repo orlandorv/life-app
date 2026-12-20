@@ -73,7 +73,7 @@ function goalRow() {
             fill(await setWeeklyGoal(next));
         } catch (error) {
             console.error(error);
-            toast('Couldn’t save that');
+            toast('Couldn’t save that', { type: 'error' });
             fill(weeklyGoal());
             return;
         }
@@ -133,7 +133,7 @@ async function importBackup(file) {
     try {
         await database.importAll(data);
     } catch (error) {
-        toast(`Import failed: ${error.message}`);
+        toast(`Import failed: ${error.message}`, { type: 'error' });
         return;
     }
 

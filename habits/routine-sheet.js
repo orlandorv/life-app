@@ -88,7 +88,7 @@ async function tick(step, done) {
         progress = await setStepDone(habit, day, step.id, done);
     } catch (error) {
         console.error(error);
-        toast('Couldn’t save that');
+        toast('Couldn’t save that', { type: 'error' });
         return;
     }
 
@@ -100,7 +100,7 @@ async function tick(step, done) {
     else sound.tick(done);
 
     if (progress.complete && !wasComplete) {
-        toast(`${habit.name} done`);
+        toast(`${habit.name} done`, { type: 'success' });
         // A beat to see the last tick land before the sheet goes.
         setTimeout(() => {
             if (current?.habit.id === habit.id) closeModal('routine-modal');

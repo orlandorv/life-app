@@ -52,7 +52,7 @@ async function save(values, { redraw = true } = {}) {
         await saveEntry(values);
     } catch (error) {
         console.error(error);
-        toast('Couldn’t save that');
+        toast('Couldn’t save that', { type: 'error' });
         return false;
     }
     if (redraw) renderJournal();

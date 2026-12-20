@@ -90,7 +90,7 @@ function showPreview(plan, { skipped, partialDay }) {
             for (const { entry } of plan) await saveEntry(entry);
         } catch (error) {
             console.error(error);
-            toast('Couldn’t save that');
+            toast('Couldn’t save that', { type: 'error' });
             return;
         }
         closeModal('health-modal');

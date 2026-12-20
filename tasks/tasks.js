@@ -56,7 +56,7 @@ async function attempt(action) {
         return true;
     } catch (error) {
         console.error(error);
-        toast('Couldn’t save that');
+        toast('Couldn’t save that', { type: 'error' });
         return false;
     }
 }
@@ -247,7 +247,7 @@ async function shareCalendarFile(task) {
         outcome = await shareOrDownload(file, task.title);
     } catch (error) {
         console.error(error);
-        toast('Couldn’t create the calendar file');
+        toast('Couldn’t create the calendar file', { type: 'error' });
         return;
     }
     if (outcome === 'cancelled') return;

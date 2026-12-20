@@ -77,7 +77,7 @@ async function attempt(action) {
         return true;
     } catch (error) {
         console.error(error);
-        toast('Couldn’t save that');
+        toast('Couldn’t save that', { type: 'error' });
         return false;
     }
 }

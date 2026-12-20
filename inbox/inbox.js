@@ -74,7 +74,7 @@ function captureCard() {
         } catch (error) {
             console.error(error);
             saveBtn.disabled = false;
-            toast('Couldn’t save that');
+            toast('Couldn’t save that', { type: 'error' });
             return;
         }
         text.value = '';
@@ -172,7 +172,7 @@ function openNoteSheet(note) {
             await work();
         } catch (error) {
             console.error(error);
-            toast('Couldn’t save that');
+            toast('Couldn’t save that', { type: 'error' });
             return;
         }
         closeModal('note-modal');

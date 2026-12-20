@@ -90,9 +90,10 @@ try {
     await button('Mark done').focus();
     await page.keyboard.press('Enter');
     await visible(page.getByRole('link', { name: 'Plan tomorrow' }));
+    assert.equal(await page.locator('#toast').getAttribute('data-tone'), 'success');
     await preview('completed-day');
     assert.ok(await page.getByRole('link', { name: 'Plan tomorrow' }).evaluate(n => n === document.activeElement));
-    await button('Undo').click();
+    await page.locator('#toast').getByRole('button', { name: 'Undo' }).click();
     await hero('Submit assignment');
     console.log('Passed fresh install, completion, keyboard focus and Undo');
 
@@ -110,7 +111,7 @@ try {
     await page.locator('#routine-modal').waitFor({state: 'hidden'});
     await button('Mark Drink water done').click();
     await visible(page.getByRole('button', { name: 'Habits: 2 of 2, today. View details' }));
-    await button('Undo').click();
+    await page.locator('.dash-undo').getByRole('button', { name: 'Undo' }).click();
     await visible(page.getByRole('button', { name: 'Habits: 1 of 2, today. View details' }));
     await nav('plan');
     await visible(page.locator('#plan-content').getByText('Submit assignment', { exact: true }));
@@ -200,6 +201,11 @@ try {
     assert.equal(holdResult.afterAccessibleClick, holdResult.released + 1, 'keyboard click still works');
     await page.locator('.set-check').first().click();
     await visible(page.locator('#rest-bar'));
+    await page.evaluate(async () => (await import('./life/dom.js')).toast('Couldn’t save that', { type: 'error' }));
+    const toastBox = await page.locator('#toast').boundingBox();
+    const restBox = await page.locator('#rest-bar').boundingBox();
+    assert.ok(toastBox.y + toastBox.height <= restBox.y, 'error message stays above the rest timer');
+    assert.equal(await page.locator('#toast').getAttribute('data-tone'), 'error');
     await nav('today');
     await button('Resume Pull Day').waitFor();
     await visible(page.locator('#workout-accessory'));

@@ -180,7 +180,7 @@ function showFatal(error) {
  */
 function warnAboutFailedSaves() {
     const warn = (reason) => {
-        if (isStorageError(reason) && mayWarnAboutSave()) toast(SAVE_FAILED);
+        if (isStorageError(reason) && mayWarnAboutSave()) toast(SAVE_FAILED, { type: 'error' });
     };
     window.addEventListener('unhandledrejection', (event) => warn(event.reason));
     window.addEventListener('error', (event) => warn(event.error));

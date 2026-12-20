@@ -159,7 +159,7 @@ async function persist() {
         console.error('Saving the workout failed', error);
         // Only a storage error is blamed on storage; anything else (a closed
         // connection, a bug) says what is true instead of sending you to free space.
-        if (mayWarnAboutSave()) toast(isStorageError(error) ? SAVE_FAILED : SAVE_FAILED_OTHER);
+        if (mayWarnAboutSave()) toast(isStorageError(error) ? SAVE_FAILED : SAVE_FAILED_OTHER, { type: 'error' });
     }
 }
 
@@ -257,7 +257,7 @@ async function finishWorkout() {
         await database.saveWorkout(finished);
     } catch (error) {
         console.error('Finishing the workout failed', error);
-        toast('Couldn’t save the workout. It’s still open, so try Finish again.');
+        toast('Couldn’t save the workout. It’s still open, so try Finish again.', { type: 'error' });
         return;
     } finally {
         finishing = false;

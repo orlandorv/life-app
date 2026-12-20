@@ -116,7 +116,7 @@ async function attempt(action, message = 'Couldn’t save that') {
         return true;
     } catch (error) {
         console.error(error);
-        toast(error.message && error.message !== 'Failed to fetch' ? error.message : message);
+        toast(error.message && error.message !== 'Failed to fetch' ? error.message : message, { type: 'error' });
         return false;
     }
 }
@@ -175,7 +175,7 @@ async function showWeek(start) {
         food = await loadDays(weekDays(start, today));
     } catch (error) {
         console.error(error);
-        if (token === weekToken) toast('Couldn’t load that week');
+        if (token === weekToken) toast('Couldn’t load that week', { type: 'error' });
         return;
     }
     if (token !== weekToken) return;
@@ -579,7 +579,7 @@ async function logMeal(saved) {
     closeModal('food-modal');
     await refresh();
     sound.saved();
-    toast(`Added ${saved.name} to ${mealLabel(sheet.meal)}`);
+    toast(`${saved.name} added to ${mealLabel(sheet.meal)}`, { type: 'success' });
 }
 
 async function removeSavedMeal(saved) {

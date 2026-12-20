@@ -81,7 +81,7 @@ async function save(action) {
         await action();
     } catch (error) {
         console.error(error);
-        toast('Couldn’t save that');
+        toast('Couldn’t save that', { type: 'error' });
         ok = false;
     }
     renderHabits();

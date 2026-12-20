@@ -81,7 +81,7 @@ function feedbackPanel(today, plans) {
         try {
             await lifeDb.updateDayPlan(today, saved => ({ ...(saved ?? { day: today, taskIds: [], pin: null }), feedback: field.value.trim() }));
             toast('Feedback saved');
-        } catch (error) { console.error(error); toast('Couldn’t save feedback'); }
+        } catch (error) { console.error(error); toast('Couldn’t save feedback', { type: 'error' }); }
         finally { save.disabled = false; }
     } });
     const entries = plans.filter(p => p?.used?.length || (p?.feedback && p.day !== today));

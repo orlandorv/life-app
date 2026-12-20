@@ -1,3 +1,5 @@
+import { icon } from './icons.js';
+
 export function $(selector, root = document) {
     return root.querySelector(selector);
 }
@@ -218,17 +220,46 @@ export function isModalOpen(id) {
 // --- Feedback ------------------------------------------------------------
 
 let toastTimer = null;
+function hideToast(node) {
+    if (node.contains(document.activeElement)) {
+        toastTimer = setTimeout(() => hideToast(node), 1000);
+        return;
+    }
+    node.classList.remove('visible');
+    node.inert = true;
+}
 
-export function toast(message) {
+export function toast(message, { type = 'info', action = null } = {}) {
     let node = document.getElementById('toast');
     if (!node) {
         node = el('div', { id: 'toast', class: 'toast', role: 'status', 'aria-live': 'polite' });
         document.body.append(node);
     }
-    node.textContent = message;
+    const symbol = type === 'success' ? 'check' : type === 'error' ? 'close' : 'circle';
+    node.replaceChildren(
+        el('span', { class: 'toast-icon', 'aria-hidden': 'true' }, [icon(symbol, { size: 18 })]),
+        el('span', { class: 'toast-message', text: message }),
+    );
+    node.dataset.tone = type;
+    const restBar = document.getElementById('rest-bar');
+    const visibleRest = restBar && restBar.getClientRects().length && !document.body.classList.contains('modal-open');
+    const bottom = visibleRest ? window.innerHeight - restBar.getBoundingClientRect().top + 12 : 0;
+    node.style.setProperty('--toast-rest-clearance', bottom + 'px');
+    if (action) {
+        const button = el('button', { type: 'button', class: 'toast-action', text: action.label });
+        button.addEventListener('click', () => {
+            if (node.contains(document.activeElement)) document.activeElement.blur();
+            node.classList.remove('visible');
+            node.inert = true;
+            clearTimeout(toastTimer);
+            action.run();
+        });
+        node.append(button);
+    }
+    node.inert = false;
     node.classList.add('visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => node.classList.remove('visible'), 2600);
+    toastTimer = setTimeout(() => hideToast(node), action ? 8000 : type === 'error' ? 6500 : 3200);
 }
 
 /**

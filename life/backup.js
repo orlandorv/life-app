@@ -146,7 +146,7 @@ async function importFile(file) {
     try {
         info = inspectBackup(data);
     } catch (error) {
-        toast(error.message);
+        toast(error.message, { type: 'error' });
         return;
     }
 
@@ -171,7 +171,7 @@ async function importFile(file) {
         if (info.gym) await gymDb.importAll(info.gym);
     } catch (error) {
         console.error(error);
-        toast(lifeDone ? `Gym failed to import (${error.message}); the rest was imported` : `Import failed: ${error.message}`);
+        toast(lifeDone ? `Gym failed to import (${error.message}); the rest was imported` : `Import failed: ${error.message}`, { type: 'error' });
         await context.reloadGym();
         await resyncGame();
         return;

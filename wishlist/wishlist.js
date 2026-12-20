@@ -41,7 +41,7 @@ async function attempt(work, message = 'Couldn’t save that') {
         await work();
     } catch (error) {
         console.error(error);
-        toast(message);
+        toast(message, { type: 'error' });
         return false;
     }
     refreshList();

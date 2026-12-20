@@ -268,7 +268,7 @@ function editWorkout(workout) {
                 openDetail(workout.id);
             } catch (error) {
                 console.error(error);
-                toast('Couldn’t save the workout');
+                toast('Couldn’t save the workout', { type: 'error' });
             } finally { save.disabled = false; }
         } }),
     );

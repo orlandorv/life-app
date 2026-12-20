@@ -147,7 +147,7 @@ async function write(work) {
     if (saving) return;
     saving = true;
     try { await work(); }
-    catch (error) { console.error(error); toast('Couldn’t save that. Try again.'); }
+    catch (error) { console.error(error); toast('Couldn’t save that. Try again.', { type: 'error' }); }
     finally {
         try { if (page) await showPage(page); }
         finally { saving = false; }
@@ -183,7 +183,14 @@ function act(c, suggested = false) {
         }
         if (suggested) rememberSuggestion(c, day);
         sound.tick(true);
-        toast(c.title + ' completed');
+        const completion = undo;
+        toast(c.title + ' completed', {
+            type: 'success',
+            action: completion ? { label: 'Undo', run: () => {
+                if (undo !== completion || completion.day !== localDayId()) return;
+                write(async () => { await completion.run(); undo = null; toast('Completion undone'); });
+            } } : null,
+        });
     });
 }
 
