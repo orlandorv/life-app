@@ -565,7 +565,7 @@ function setRow(entry, set, index, label, refreshSets, refreshProgress, weightCo
     const check = el('button', {
         class: `set-check${set.done ? ' done' : ''}`,
         type: 'button',
-        'aria-label': `Mark set ${label} done`,
+        'aria-label': set.done ? `Mark set ${label} not done` : `Mark set ${label} done`,
         'aria-pressed': String(set.done),
     }, [icon('check', { size: 20 })]);
 
@@ -600,6 +600,7 @@ function setRow(entry, set, index, label, refreshSets, refreshProgress, weightCo
         row.classList.toggle('done', set.done);
         check.classList.toggle('done', set.done);
         check.setAttribute('aria-pressed', String(set.done));
+        check.setAttribute('aria-label', set.done ? `Mark set ${label} not done` : `Mark set ${label} done`);
         updateBanner();
         syncElapsedTimer();
         refreshProgress();
@@ -1501,7 +1502,7 @@ function addExercise() {
             const entry = entryFromExercise(exerciseId);
             session.entries.push(entry);
             persist();
-            toast(`${entry.exerciseName} added`);
+            toast(`${entry.exerciseName} added`, { type: 'success' });
 
             if (!exercisesStack) {
                 // Empty workout — the empty-state placeholder needs swapping

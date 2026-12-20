@@ -47,6 +47,8 @@
     --toast-success: #285C34;
     --toast-error: #9B2620;
     --sheet-backdrop: rgba(0, 0, 0, 0.42);
+    --rest-finished-bg: #0F6933;
+    --rest-finished-text: #FFFFFF;
     --primary: var(--ink);
     /* Text on a --primary / --success / --danger fill. White in light mode;
        dark ink in dark mode, where the fills are lighter. */

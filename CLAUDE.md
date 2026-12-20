@@ -272,6 +272,10 @@ Opened from the ⚙️ on the Life home. One `life-backup` file wraps the Gym ex
 
 Finished workouts open an editor from History. It edits the name, local start and finish times, exercise notes and set weights, reps and RIR. Sets and exercises can be added or removed; changes stay in a draft until Save. Keep unchanged timestamp precision and existing entry metadata. Reload workouts after saving so records and other derived views update. The active workout name can be edited inline and is saved with the session.
 
+### Workout feedback
+
+A completed set changes in place and starts the rest bar for working sets. The bar enters briefly, exposes high-contrast controls in both themes, and announces start, adjustments and completion without announcing every countdown tick. Unticking a set stops the active rest timer. Adding an exercise shows a success message while the picker remains open and animates the added block when the picker closes. Motion respects reduced-motion preferences.
+
 ### Gym section internals
 
 Everything below lives in `gym/js/`.

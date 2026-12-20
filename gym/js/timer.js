@@ -14,6 +14,7 @@ let finished = false;
 let saveDeadline = () => {};
 
 const bar = () => $('#rest-bar');
+const announce = message => { $('#rest-status').textContent = message; };
 
 function paint() {
     const remaining = (endsAt - Date.now()) / 1000;
@@ -23,6 +24,7 @@ function paint() {
         $('#rest-countdown').textContent = '0:00';
         $('#rest-label').textContent = 'Rest over';
         bar().classList.add('finished');
+        announce('Rest complete');
         playRestOver();
         // Leave it up briefly so a glance at the phone still shows why it buzzed.
         setTimeout(() => { if (finished) stopRest(); }, 6000);
@@ -39,7 +41,14 @@ export function isResting() {
 
 export function startRest(seconds) {
     if (!seconds || seconds <= 0) return;
+    const wasHidden = bar().hidden;
     restoreRest(Date.now() + seconds * 1000);
+    if (wasHidden) {
+        bar().classList.remove('rest-enter');
+        void bar().offsetWidth;
+        bar().classList.add('rest-enter');
+    }
+    announce('Rest started, ' + formatClock(seconds));
     saveDeadline(endsAt);
 }
 
@@ -60,8 +69,10 @@ export function restoreRest(deadline) {
 }
 
 export function stopRest() {
+    const wasResting = isResting();
     restoreRest(0);
     saveDeadline(0);
+    if (wasResting) announce('Rest timer dismissed');
 }
 
 export function adjustRest(deltaSeconds) {
@@ -78,6 +89,7 @@ export function adjustRest(deltaSeconds) {
     $('#rest-label').textContent = 'Rest';
     paint();
     saveDeadline(endsAt);
+    announce('Rest adjusted, ' + formatClock((endsAt - Date.now()) / 1000) + ' remaining');
 }
 
 export function initTimer(onDeadlineChange) {

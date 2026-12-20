@@ -235,6 +235,10 @@ try {
     assert.equal(holdResult.afterAccessibleClick, holdResult.released + 1, 'keyboard click still works');
     await page.locator('.set-check').first().click();
     await visible(page.locator('#rest-bar'));
+    assert.match(await page.locator('#rest-status').innerText(), /Rest started/);
+    assert.match(await page.locator('.set-check').first().getAttribute('aria-label'), /not done/);
+    await page.locator('#rest-plus').click();
+    assert.match(await page.locator('#rest-status').innerText(), /Rest adjusted/);
     await page.evaluate(async () => (await import('./life/dom.js')).toast('Couldn’t save that', { type: 'error' }));
     const toastBox = await page.locator('#toast').boundingBox();
     const restBox = await page.locator('#rest-bar').boundingBox();
