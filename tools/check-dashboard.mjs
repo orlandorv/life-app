@@ -105,6 +105,7 @@ try {
     await page.reload();
     await hero('Afternoon reset');
     await button('Open checklist').click();
+    assert.doesNotMatch(await page.locator('#routine-body').innerText(), /\bnull\b/);
     await page.locator('#routine-body button').click();
     await page.locator('#routine-modal').waitFor({state: 'hidden'});
     await button('Mark Drink water done').click();
@@ -175,6 +176,28 @@ try {
     console.log('Passed pin, recurring task, saved breakfast and note return');
 
     await button('Start Pull Day').click();
+    const holdResult = await page.evaluate(async () => {
+        const { bindHold } = await import('./life/dom.js');
+        const testButton = document.createElement('button');
+        document.body.append(testButton);
+        let count = 0;
+        bindHold(testButton, () => count++);
+        testButton.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 23, isPrimary: true, button: 0 }));
+        await new Promise(resolve => setTimeout(resolve, 600));
+        document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 23, isPrimary: true, button: 0 }));
+        const released = count;
+        await new Promise(resolve => setTimeout(resolve, 300));
+        testButton.click();
+        const afterKeyboard = count;
+        await new Promise(resolve => setTimeout(resolve, 650));
+        testButton.click();
+        const afterAccessibleClick = count;
+        testButton.remove();
+        return { released, afterKeyboard, afterAccessibleClick };
+    });
+    assert.ok(holdResult.released >= 2, 'holding repeats');
+    assert.equal(holdResult.afterKeyboard, holdResult.released, 'pointer click is not counted twice');
+    assert.equal(holdResult.afterAccessibleClick, holdResult.released + 1, 'keyboard click still works');
     await page.locator('.set-check').first().click();
     await visible(page.locator('#rest-bar'));
     await nav('today');

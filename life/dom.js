@@ -347,33 +347,55 @@ const POINTER_CLICK_WINDOW_MS = 600;
 export function bindHold(button, action) {
     let timeout = null;
     let interval = null;
+    let safetyTimer = null;
     let held = false;
+    let pointerId = null;
     let lastPointerAt = -Infinity;
 
     const stop = () => {
         clearTimeout(timeout);
         clearInterval(interval);
+        clearTimeout(safetyTimer);
         timeout = null;
         interval = null;
+        safetyTimer = null;
     };
 
-    const release = () => {
+    const release = (event) => {
+        if (!held || (event?.pointerId != null && event.pointerId !== pointerId)) return;
         held = false;
+        pointerId = null;
         lastPointerAt = performance.now();
         stop();
+        window.removeEventListener('pointerup', release, true);
+        window.removeEventListener('pointercancel', release, true);
+        window.removeEventListener('blur', release);
+        document.removeEventListener('visibilitychange', onVisibilityChange);
     };
 
+    const onVisibilityChange = () => { if (document.hidden) release(); };
     button.addEventListener('pointerdown', (event) => {
+        if (held || !event.isPrimary || event.button !== 0) return;
         event.preventDefault();
         held = true;
+        pointerId = event.pointerId;
         lastPointerAt = performance.now();
+        window.addEventListener('pointerup', release, true);
+        window.addEventListener('pointercancel', release, true);
+        window.addEventListener('blur', release);
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        safetyTimer = setTimeout(release, 5000);
         action();
         timeout = setTimeout(() => {
-            interval = setInterval(action, 90);
+            if (!held || !button.isConnected) { release(); return; }
+            interval = setInterval(() => {
+                if (!button.isConnected) release();
+                else action();
+            }, 90);
         }, 450);
     });
 
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach((type) => {
+    ['pointerup', 'pointerleave', 'pointercancel', 'lostpointercapture'].forEach((type) => {
         button.addEventListener(type, release);
     });
 

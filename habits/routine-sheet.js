@@ -37,7 +37,7 @@ function render() {
         return stepRow(step, applies ? number : null, ticked.has(step.id));
     });
 
-    clear($('#routine-body')).append(
+    const content = [
         habit.note ? el('p', { class: 'routine-note', text: habit.note }) : null,
         el('div', { class: 'habits-track routine-track' }, [
             el('div', {
@@ -46,7 +46,8 @@ function render() {
             }),
         ]),
         el('div', { class: 'life-list routine-steps' }, rows),
-    );
+    ];
+    clear($('#routine-body')).append(...content.filter(Boolean));
 }
 
 /** `number` is null for a step that doesn't apply today: shown, but not tickable. */
