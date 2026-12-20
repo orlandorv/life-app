@@ -42,6 +42,7 @@ export function clear(node) {
 
 const stack = [];
 const closeHandlers = new Map();
+const closingTimers = new Map();
 // Modal id → the element that had focus when it opened, so closing the sheet
 // puts you back where you were (a keyboard or VoiceOver user would otherwise
 // land at the top of the page).
@@ -132,6 +133,11 @@ window.addEventListener('popstate', () => {
 export function openModal(id) {
     const modal = document.getElementById(id);
     if (!modal || stack.includes(id)) return;
+    clearTimeout(closingTimers.get(id));
+    closingTimers.delete(id);
+    modal.classList.remove('closing');
+    modal.inert = false;
+    modal.removeAttribute('aria-hidden');
     clearTimeout(settleHistory);
     modalUrl = location.href;
     if (!stack.length && !sheetEntry()) history.pushState({ ...history.state, lifeSheet: modalUrl }, '');
@@ -154,10 +160,25 @@ export function closeModal(id) {
         return;
     }
     const wasTop = index === stack.length - 1;
-    document.getElementById(target)?.classList.remove('active');
+    const modal = document.getElementById(target);
+    modal?.classList.remove('active');
     stack.splice(index, 1);
     if (stack.length === 0) document.body.classList.remove('modal-open');
     syncBackground();
+    if (modal) {
+        modal.classList.add('closing');
+        modal.inert = true;
+        modal.setAttribute('aria-hidden', 'true');
+        const finish = () => {
+            modal.classList.remove('closing');
+            if (!modal.classList.contains('active')) {
+                modal.inert = false;
+                modal.removeAttribute('aria-hidden');
+            }
+            closingTimers.delete(target);
+        };
+        closingTimers.set(target, setTimeout(finish, 240));
+    }
     if (wasTop) restoreFocus(target);
     else openers.delete(target);
     closeHandlers.get(target)?.forEach((handler) => handler());

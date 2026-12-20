@@ -46,6 +46,7 @@
     --toast-border: #C8D0C4;
     --toast-success: #285C34;
     --toast-error: #9B2620;
+    --sheet-backdrop: rgba(0, 0, 0, 0.42);
     --primary: var(--ink);
     /* Text on a --primary / --success / --danger fill. White in light mode;
        dark ink in dark mode, where the fills are lighter. */
@@ -134,6 +135,7 @@
         --toast-border: #566056;
         --toast-success: #B7EA8F;
         --toast-error: #FFAEA7;
+        --sheet-backdrop: rgba(0, 0, 0, 0.62);
         --gym: #E58A62;
         --nutrition: #7DBF8C;
         --habits: #A794E6;

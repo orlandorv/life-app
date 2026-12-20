@@ -407,6 +407,10 @@ Every stock exercise has a demo: `DEMOS` maps its id to `[YouTube video id, chan
 
 ### Shared UI primitives (`dom.js`, `stepper.js`, `sfx.js`)
 
+Sheets share a backdrop, raised surface and short entry and exit motion. A closing sheet immediately leaves the modal stack, becomes inert and ignores pointer input while its exit finishes. Reopening cancels its pending cleanup. Respect reduced motion and keep the existing modal stack, history and focus behaviour.
+
+
+
 The shared `toast(message, { type, action })` provides short informational, success and longer-lived error messages. A completion may offer Undo in the message while the existing Today undo row stays available. The message sits above the dock or live rest timer, is announced politely, keeps a focused action available, and is inert once dismissed. Routine steps rely on their visible tick and only announce routine completion. Colours are defined in `life/life.css`.
 
 

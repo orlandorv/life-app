@@ -415,23 +415,28 @@ textarea.form-input {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(24, 16, 8, 0.38);
+    background: var(--sheet-backdrop);
     z-index: 200;
     align-items: flex-end;
     justify-content: center;
 }
 
-.modal.active {
+.modal.active, .modal.closing {
     display: flex;
 }
+
+.modal.active { animation: sheetBackdropIn 0.2s ease both; }
+.modal.closing { pointer-events: none; animation: sheetBackdropOut 0.18s ease both; }
+.modal.closing .modal-content { animation: sheetOut 0.18s ease-in both; }
+.modal.closing .modal-content.narrow { animation: sheetDialogOut 0.18s ease-in both; }
 
 .modal-content {
     width: 100%;
     max-width: 640px;
-    max-height: 92vh;
-    background: var(--bg);
+    max-height: min(92vh, calc(100dvh - env(safe-area-inset-top) - 12px));
+    background: var(--bg-raised);
     border-radius: 26px 26px 0 0;
-    box-shadow: 0 -12px 40px rgba(24, 16, 8, 0.18);
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
     display: flex;
     flex-direction: column;
     animation: slideUp 0.24s cubic-bezier(0.32, 0.72, 0, 1);
@@ -464,13 +469,23 @@ textarea.form-input {
     from { transform: translateY(6%); opacity: 0.6; }
     to { transform: none; opacity: 1; }
 }
+@keyframes sheetOut {
+    from { transform: none; opacity: 1; }
+    to { transform: translateY(4%); opacity: 0; }
+}
+@keyframes sheetDialogOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+@keyframes sheetBackdropIn { from { background: transparent; } to { background: var(--sheet-backdrop); } }
+@keyframes sheetBackdropOut { from { background: var(--sheet-backdrop); } to { background: transparent; } }
 
 .modal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    padding: 12px 20px 10px;
+    padding: 14px 20px 12px;
     flex-shrink: 0;
 }
 
@@ -479,6 +494,8 @@ textarea.form-input {
     font-size: var(--display-m);
     font-weight: 600;
     letter-spacing: -0.3px;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .modal-header .modal-close {
@@ -494,6 +511,8 @@ textarea.form-input {
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     flex: 1;
+    min-height: 0;
+    overscroll-behavior: contain;
 }
 
 .modal-actions {

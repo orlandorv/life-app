@@ -76,6 +76,24 @@ try {
     assert.ok(await noOverflow());
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await page.evaluate(async () => {
+        const { openModal, closeModal } = await import('./life/dom.js');
+        openModal('quick-add-modal');
+        openModal('confirm-modal');
+        closeModal('confirm-modal');
+        openModal('confirm-modal');
+    });
+    await visible(page.locator('#confirm-modal.active'));
+    assert.equal(await page.locator('#confirm-modal').evaluate(node => node.inert), false);
+    await page.keyboard.press('Tab');
+    assert.ok(await page.locator('#confirm-modal').evaluate(node => node.contains(document.activeElement)), 'keyboard stays in the top sheet');
+    await page.evaluate(async () => {
+        const { closeModal } = await import('./life/dom.js');
+        closeModal('confirm-modal');
+    });
+    await visible(page.locator('#quick-add-modal.active'));
+    await page.locator('#quick-add-modal .modal-close').click();
+    await page.locator('#quick-add-modal').waitFor({state: 'hidden'});
     await audit();
     await preview('fresh-install');
     // Real input through the fresh-install action.
