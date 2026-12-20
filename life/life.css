@@ -115,7 +115,10 @@
        duration is flattened by the reduced-motion rule in gym/gym.css. */
     --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
     --ease-fill: cubic-bezier(0.3, 0.7, 0.1, 1);
+    --dur-press: 0.12s;
     --dur-quick: 0.18s;
+    --dur-sheet: 0.22s;
+    --dur-progress: 0.4s;
     --dur-fill: 0.7s;
 }
 

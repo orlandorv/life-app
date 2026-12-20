@@ -193,7 +193,7 @@ async function route() {
         if (content?.animate) {
             pageTransition = content.animate([{ opacity: 0.86 }, { opacity: 1 }], {
                 duration: 180,
-                easing: 'ease-out',
+                easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
             });
         }
     }

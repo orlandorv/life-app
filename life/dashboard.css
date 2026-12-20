@@ -328,7 +328,10 @@ body.resting-room #app { padding-bottom: calc(var(--dock-space, 68px) + 100px); 
     .dash-primary:hover { opacity: .9; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .dash-primary:active, .dash-add:active { transform: none; }
+    .dash-primary:active, .dash-add:active, .btn:active, button.card:active,
+    .set-check:active, .habit-check:active .habit-circle,
+    .habit-cell:not(:disabled):active, .routine-step:active:not(:disabled) .routine-tick,
+    .quick-add-option:active { transform: none; }
 }
 
 .progress-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--bg-secondary); border-radius: var(--radius); }
